@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { constructMetadata } from "@/src/lib/metadata";
 import ProjectsSkeleton from "@/src/components/skeletons/projects-skeleton";
 import Search from "@/src/components/custom/search-bar";
 import { HeroSection } from "@/src/components/custom/hero-section";
@@ -9,6 +11,12 @@ import { SortByDropdown } from "@/src/components/projects/sort-by-dropdown";
 import { TagsFilter } from "@/src/components/custom/tags-filter";
 import { CreateProjectButton } from "@/src/components/projects/create-project-button";
 import { ActivityStatusSelection } from "@/src/components/projects/activity-status-selection";
+
+export const metadata: Metadata = constructMetadata({
+    title: "Projects",
+    description: "Discover and contribute to a wide range of community-driven projects across diverse domains, from science and technology to art and social impact.",
+    path: "/projects",
+});
 
 export default async function Page(props: {
     searchParams?: Promise<{
