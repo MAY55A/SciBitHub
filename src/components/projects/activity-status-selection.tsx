@@ -30,7 +30,7 @@ export function ActivityStatusSelection() {
         <RadioGroup
             defaultValue={currentStatus}
             onValueChange={(status) => handleFilter(status as ActivityStatus | "all")}
-            className="flex gap-4 px-6 font-retro"
+            className="flex flex-wrap gap-x-4 gap-y-2 md:px-6 font-retro"
         >
             {["all", ...Object.values(ActivityStatus)].map(status => (
                 <div className="flex items-center space-x-2" key={status}>

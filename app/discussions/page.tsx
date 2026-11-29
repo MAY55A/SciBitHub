@@ -42,7 +42,7 @@ export default async function Page(props: {
                 <h2 className="font-semibold text-lg">Filter by Category</h2>
                 <CategoriesCarousel />
                 <TagsFilter for="discussions" />
-                <div className="w-full flex justify-between gap-8 border-b border-muted-foreground/30 p-8 rounded-t-lg">
+                <div className="w-full flex flex-wrap items-center justify-between gap-4 md:gap-8 border-b border-muted-foreground/30 py-8 sm:px-8 rounded-t-lg">
                     <Search placeholder="Search discussions..." />
                     <SortByDropdown />
                 </div>
