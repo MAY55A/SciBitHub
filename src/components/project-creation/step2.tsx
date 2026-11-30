@@ -3,7 +3,7 @@
 import { projectInputDataSchema, ProjectInputData } from "@/src/types/project-form-data";
 import { ProjectStatus, ParticipationLevel, Scope, ProjectVisibility, ProjectVisibilityDescriptions, ParticipationLevelDescriptions, ModerationLevelDescriptions, ModerationLevel } from "@/src/types/enums";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, Form, FormDescription } from "../ui/form";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
@@ -25,7 +25,6 @@ export default function Step2({ data, onUpdate, onNext, onBack, onSaveStep, onSa
         resolver: zodResolver(projectInputDataSchema.pick({ visibility: true, participationLevel: true, moderationLevel: true, participants: true, scope: true, countries: true, deadline: true })),
         defaultValues: { ...data, countries: data.countries || undefined },
     });
-    const [isSaved, setIsSaved] = useState(false);
     const today = new Date();
 
     const saveData = (data: Partial<ProjectInputData>) => {
@@ -44,13 +43,15 @@ export default function Step2({ data, onUpdate, onNext, onBack, onSaveStep, onSa
             data.countries = undefined;
         }
         onUpdate({ ...data });
-        setIsSaved(true);
         onSaveStep();
     };
 
-    const regionValue = form.watch("scope");
-    const visibilityValue = form.watch("visibility");
-    const watchedFields = form.watch();
+    const watchedFields = useWatch({
+        control: form.control,
+        defaultValue: { ...data, countries: data.countries || undefined },
+    });
+    const regionValue = watchedFields?.scope;
+    const visibilityValue = watchedFields?.visibility;
 
     useEffect(() => {
         if (visibilityValue === ProjectVisibility.RESTRICTED) {
@@ -58,15 +59,12 @@ export default function Step2({ data, onUpdate, onNext, onBack, onSaveStep, onSa
         }
     }, [visibilityValue, form]);
 
-    useEffect(() => {
-        const same = watchedFields.visibility === data.visibility &&
-            watchedFields.participationLevel === data.participationLevel &&
-            watchedFields.moderationLevel === data.moderationLevel &&
-            watchedFields.scope === data.scope && watchedFields.deadline?.toISOString() === data.deadline?.toISOString() &&
-            areEqualArrays(watchedFields.countries, data.countries) &&
-            areEqualArrays(watchedFields.participants?.map(p => p.username), data.participants?.map(p => p.username));
-        setIsSaved(same);
-    }, [JSON.stringify(watchedFields)]);
+    const isSaved = watchedFields?.visibility === data.visibility &&
+        watchedFields?.participationLevel === data.participationLevel &&
+        watchedFields?.moderationLevel === data.moderationLevel &&
+        watchedFields?.scope === data.scope && watchedFields?.deadline?.toISOString() === data.deadline?.toISOString() &&
+        areEqualArrays(watchedFields?.countries, data.countries) &&
+        areEqualArrays(watchedFields?.participants?.map(p => p.username), data.participants?.map(p => p.username));
 
     return (
         <Form {...form}>
