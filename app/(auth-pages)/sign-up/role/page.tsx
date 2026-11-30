@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMultistepSignupFormContext } from "@/src/contexts/multistep-signup-form-context";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { UserInputData, userInputDataSchema } from "@/src/types/user-form-data";
 import { motion } from "framer-motion";
@@ -18,8 +18,12 @@ export default function RoleSelection() {
         resolver: zodResolver(userInputDataSchema.pick({ role: true })),
         defaultValues: { role: formData.role },
     });
-    const { setValue, watch, handleSubmit } = form;
-    const selectedRole = watch("role");
+    const { setValue, control, handleSubmit } = form;
+    const selectedRole = useWatch({
+        control,
+        name: "role",
+        defaultValue: formData.role,
+    });
 
     const handleSelectRole = (role: "contributor" | "researcher") => {
         setValue("role", role);

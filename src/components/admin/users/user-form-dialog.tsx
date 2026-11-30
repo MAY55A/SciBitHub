@@ -1,7 +1,7 @@
 "use client"
 
 import { startTransition, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/src/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/src/components/ui/dialog";
@@ -28,7 +28,11 @@ export default function UserFormDialog({ data, onUpdate, onClose }: { data?: Bas
         resolver: zodResolver(basicUserInputDataSchema),
         defaultValues: { username: data?.username ?? "", email: data?.email ?? "", role: data?.role ?? "", password: data ? undefined : "", researcherType: data?.researcherType, id: data?.id },
     });
-    const currentRole = form.watch("role");
+    const currentRole = useWatch({
+        control: form.control,
+        name: "role",
+        defaultValue: data?.role ?? "",
+    });
 
     useEffect(() => {
         if (currentRole !== UserRole.RESEARCHER && form.getValues("researcherType")) {

@@ -6,7 +6,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { VisualizationInputData, visualizationInputDataSchema } from "@/src/types/data-visualization-form-data";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { useEffect, useState } from "react";
@@ -21,27 +21,26 @@ export function VisualizationForm({ buttonText, buttonDisabled, data, tasks, onS
         defaultValues: { title: "", type: "", task: "", ...data, display_field: data?.display_field ?? undefined, table_columns: data?.table_columns ?? [], group_by: data?.group_by ?? undefined, value_field: data?.value_field ?? undefined, aggregation: data?.aggregation ?? undefined, custom_function: data?.custom_function ?? undefined },
     });
     const chartsWithOneAxis = [ChartType.PIE];
-    const [fields, setFields] = useState<FieldConfig[]>([]);
-    const [isGalleryDisabled, setIsGalleryDisabled] = useState(false);
-    const currentTask = form.watch("task");
-    const currentType = form.watch("type");
-    const currentChartType = form.watch("chart_type");
+    const currentTask = useWatch({ control: form.control, name: "task", defaultValue: data?.task ?? "" });
+    const currentType = useWatch({ control: form.control, name: "type", defaultValue: data?.type ?? "" });
+    const currentChartType = useWatch({ control: form.control, name: "chart_type", defaultValue: data?.chart_type });
+    const aggregation = useWatch({ control: form.control, name: "aggregation", defaultValue: data?.aggregation });
+
+    const currentTaskData = tasks.find(task => task.id === currentTask);
+    const fileField: FieldConfig = { label: "data_file", type: FieldType.FILE, required: true };
+    const fields = (currentTaskData?.type === TaskType.DATALABELLING ? [fileField, ...(currentTaskData.fields)] : currentTaskData?.fields) || [];
+    const isGalleryDisabled = currentTaskData?.type !== TaskType.DATACOLLECTION;
 
     useEffect(() => {
-        const task = tasks.find(task => task.id === currentTask);
-        const fileField = { label: "data_file", type: FieldType.FILE, required: true };
-        const taskFields = task?.type === TaskType.DATALABELLING ? [fileField, ...(task.fields)] : task?.fields;
-        setFields(taskFields || []);
-        setIsGalleryDisabled(task?.type !== TaskType.DATACOLLECTION);
-    }, [currentTask]);
+        const unsubscribe = form.subscribe({
+            formState: { values: true },
+            callback: ({ values }) => {
+                onChange(values);
+            },
+        });
 
-useEffect(() => {
-    const subscription = form.watch((values: any) => {
-        onChange(values);
-    });
-
-    return () => subscription.unsubscribe();
-}, [onChange]);
+        return () => unsubscribe();
+    }, [form, onChange]);
 
     const handleSubmit = (formData: VisualizationInputData) => {
         if (formData.type === VisualizationType.TABLE) {
@@ -293,7 +292,7 @@ useEffect(() => {
                                 </FormItem>
                             )}
                         />
-                        {form.watch("aggregation") === AggregationFunction.CUSTOM && (
+                        {aggregation === AggregationFunction.CUSTOM && (
                             <FormField
                                 control={form.control}
                                 name={"custom_function"}

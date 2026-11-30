@@ -1,4 +1,4 @@
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -24,24 +24,19 @@ export default function TaskSetup({ buttonText, data, onSubmit, onChange, canEdi
     const selectRef = useRef<HTMLButtonElement | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-    const type = form.watch("type");
-    const dataType = form.watch("dataType");
+    const type = useWatch({ control: form.control, name: "type", defaultValue: data?.type ?? "" });
+    const dataType = useWatch({ control: form.control, name: "dataType", defaultValue: data?.dataType });
 
     useEffect(() => {
-        const subscription = form.watch((values) => {
-            onChange(values);
+        const unsubscribe = form.subscribe({
+            formState: { values: true },
+            callback: ({ values }) => {
+                onChange(values);
+            },
         });
 
-        return () => subscription.unsubscribe();
-    }, [form.watch]);
-
-    useEffect(() => {
-        if (type !== TaskType.DATALABELLING) {
-            form.setValue("dataType", undefined);
-            form.setValue("dataSource", undefined);
-            setSelectedFiles([]);
-        }
-    }, [type]);
+        return () => unsubscribe();
+    }, [form, onChange]);
 
     function addField(field: FieldInputData) {
         if (fields.find(f => f.label === field.label)) {
@@ -78,11 +73,16 @@ export default function TaskSetup({ buttonText, data, onSubmit, onChange, canEdi
         onSubmit({ ...formData, fields });
     };
 
+    const onSubmitForm = (e: React.FormEvent) => {
+        e.preventDefault();
+        form.handleSubmit(handleSubmit)(e);
+    };
+
     return (
 
         <Form {...form}>
             <form
-                onSubmit={form.handleSubmit(handleSubmit)}
+                onSubmit={onSubmitForm}
                 className="space-y-4 p-4 border rounded animate-fade-slide"
             >
                 <FormField
@@ -123,7 +123,14 @@ export default function TaskSetup({ buttonText, data, onSubmit, onChange, canEdi
                             <RadioGroup
                                 {...field}
                                 defaultValue={field.value}
-                                onValueChange={field.onChange}
+                                onValueChange={(val) => {
+                                    field.onChange(val);
+                                    if (val !== TaskType.DATALABELLING) {
+                                        form.setValue("dataType", undefined);
+                                        form.setValue("dataSource", undefined);
+                                        setSelectedFiles([]);
+                                    }
+                                }}
                                 className="w-full flex gap-8 px-6 pt-4"
                                 disabled={!!data?.datasetPath || !canEditType}
                             >
