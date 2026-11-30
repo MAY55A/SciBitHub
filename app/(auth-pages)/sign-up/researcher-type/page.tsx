@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMultistepSignupFormContext } from "../../../../src/contexts/multistep-signup-form-context";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { UserInputData, userInputDataSchema } from "@/src/types/user-form-data";
 import { motion } from "framer-motion";
@@ -19,8 +19,12 @@ export default function ResearcherTypeSelection() {
         resolver: zodResolver(userInputDataSchema.pick({ researcherType: true })),
         defaultValues: { researcherType: formData.researcherType },
     });
-    const { setValue, watch, handleSubmit } = form;
-    const selectedType = watch("researcherType");
+    const { setValue, control, handleSubmit } = form;
+    const selectedType = useWatch({
+        control,
+        name: "researcherType",
+        defaultValue: formData.researcherType,
+    });
 
     const handleSelectType = (researcherType: ResearcherType) => {
         setValue("researcherType", researcherType);
