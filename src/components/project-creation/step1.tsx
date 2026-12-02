@@ -56,12 +56,13 @@ export default function Step1({ initialName, data, onUpdate, onNext, onSaveStep,
         }
     };
     const watchedFields = form.watch();
+    const watchedFieldsKey = JSON.stringify(watchedFields);
     useEffect(() => {
         const same = watchedFields.name.length > 0 && watchedFields.name === data.name &&
             watchedFields.shortDescription === data.shortDescription && watchedFields.longDescription === data.longDescription &&
             watchedFields.domain === data.domain && areEqualArrays(watchedFields.tags, data.tags);
         setIsSaved(same);
-    }, [JSON.stringify(watchedFields)]);
+    }, [watchedFieldsKey, watchedFields, data.name, data.shortDescription, data.longDescription, data.domain, data.tags]);
 
     return (
         <Form {...form}>

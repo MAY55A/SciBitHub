@@ -51,6 +51,7 @@ export default function Step2({ data, onUpdate, onNext, onBack, onSaveStep, onSa
     const regionValue = form.watch("scope");
     const visibilityValue = form.watch("visibility");
     const watchedFields = form.watch();
+    const watchedFieldsKey = JSON.stringify(watchedFields);
 
     useEffect(() => {
         if (visibilityValue === ProjectVisibility.RESTRICTED) {
@@ -66,7 +67,7 @@ export default function Step2({ data, onUpdate, onNext, onBack, onSaveStep, onSa
             areEqualArrays(watchedFields.countries, data.countries) &&
             areEqualArrays(watchedFields.participants?.map(p => p.username), data.participants?.map(p => p.username));
         setIsSaved(same);
-    }, [JSON.stringify(watchedFields)]);
+    }, [watchedFieldsKey, watchedFields, data.visibility, data.participationLevel, data.moderationLevel, data.scope, data.deadline, data.countries, data.participants]);
 
     return (
         <Form {...form}>
