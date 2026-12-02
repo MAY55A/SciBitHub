@@ -54,7 +54,7 @@ export default function ProjectEditWrapper({ projectId, projectStatus, projectPa
         fetchTasks(projectId).then(fetchedTasks => {
             updateData({ tasks: fetchedTasks });
         });
-    }, [projectId]);
+    }, [projectId, projectStatus, projectParticipationLevel, updateData]);
 
     return children;
 }

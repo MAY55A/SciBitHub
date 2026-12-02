@@ -59,7 +59,7 @@ export default function FileDropzone({ files, onUploadFiles, onRemoveFile, maxFi
 
             setErrors(newErrors);
         },
-        [files, maxFiles, maxSizeMB, onUploadFiles, onRemoveFile]
+        [files, maxFiles, maxSizeMB, onUploadFiles]
     );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
