@@ -19,7 +19,7 @@ import {
 } from '@/src/components/ui/chart';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useEffect, useMemo, useState, useTransition } from 'react';
-import { createClient } from '@/src/utils/supabase/client';
+import useSupabaseClient from '@/src/utils/supabase/client';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/ui/select';
 import { AreaGraphSkeleton } from './area-graph-skeleton';
 
@@ -49,7 +49,7 @@ export function UsersGrowthChart() {
     }[]>([]);
     const [selectedInterval, setSelectedInterval] = useState(4);
     const [isPending, startTransition] = useTransition();
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
     useEffect(() => {
         startTransition(async () => {
@@ -75,7 +75,7 @@ export function UsersGrowthChart() {
                 console.log(error);
             }
         });
-    }, [selectedInterval]);
+    }, [selectedInterval, supabase]);
 
     if (data.length === 0) {
         return <AreaGraphSkeleton />;
