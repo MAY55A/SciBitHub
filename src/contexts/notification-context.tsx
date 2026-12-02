@@ -23,7 +23,7 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 export const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
     const { toast } = useToast();
     const { user } = useAuth();
-    const supabase = createClient();
+    const supabase = useMemo(() => createClient(), []);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [page, setPage] = useState(1);
@@ -53,7 +53,7 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
             .range(offset, offset + limit - 1); // Correct range calculation
         setIsLoading(false);
         return { data: data || [], total: count || 0 };
-    }, [user?.id]);
+    }, [supabase, selectQuery, user?.id, user?.role]);
 
     const loadMore = async () => {
         // Calculate adjusted offset accounting for realtime inserts
@@ -112,7 +112,7 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
             .subscribe();
 
         return () => { supabase.removeChannel(channel); };
-    }, [user?.id]);
+    }, [supabase, selectQuery, toast, user?.id, user?.role]);
 
     // Initial load
     useEffect(() => {
@@ -125,7 +125,7 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
             };
             loadInitial();
         }
-    }, [user?.id]);
+    }, [user, notifications.length, fetch]);
 
     return (
         <NotificationContext.Provider value={{ notifications, lastNotifications, unreadCount, loadMore, hasMore, markAsRead, isLoading }}>

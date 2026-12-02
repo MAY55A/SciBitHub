@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import useSupabaseClient from "@/src/utils/supabase/client";
 import { User } from "@/src/types/models";
 
@@ -17,7 +17,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const fetchUser = async () => {
+    const fetchUser = useCallback(async () => {
         setLoading(true);
         try {
             const { data: sessionData } = await supabase.auth.getSession();
@@ -44,14 +44,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [supabase]);
 
     useEffect(() => {
         const loadUser = async () => {
             await fetchUser();
         };
         loadUser();
-        
+
         const { data: authListener } = supabase.auth.onAuthStateChange((_event, _session) => {
             fetchUser();
         });
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return () => {
             authListener.subscription.unsubscribe();
         };
-    }, []);
+    }, [supabase, fetchUser]);
 
     return (
         <AuthContext.Provider value={{ user, loading, fetchUser }}>
