@@ -1,6 +1,6 @@
 'use client'
 
-import { createClient } from '@/src/utils/supabase/client';
+import useSupabaseClient from '@/src/utils/supabase/client';
 import { startTransition, useEffect, useMemo, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/src/components/ui/card';
 import { ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/src/components/ui/chart';
@@ -29,7 +29,7 @@ const chartConfig = {
 
 export default function ProjectsActivityStatusPieChart() {
     const [data, setData] = useState<{ activity_status: string, count: number }[]>([]);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
     useEffect(() => {
         startTransition(async () => {
@@ -40,7 +40,7 @@ export default function ProjectsActivityStatusPieChart() {
                 console.log(error);
             }
         });
-    }, []);
+    }, [supabase]);
 
     const totalProjects = useMemo(() => {
         return data.reduce((acc, curr) => acc + curr.count, 0);
