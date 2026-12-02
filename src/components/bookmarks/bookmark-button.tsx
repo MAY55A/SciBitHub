@@ -2,7 +2,7 @@
 
 import { BookmarkCheck, BookmarkIcon } from "lucide-react";
 import { Button } from "../ui/button";
-import { createClient } from "@/src/utils/supabase/client";
+import useSupabaseClient from "@/src/utils/supabase/client";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useToast } from "@/src/hooks/use-toast";
@@ -11,7 +11,7 @@ import { UserRole } from "@/src/types/enums";
 
 export const BookmarkButton = ({ projectId, discussionId }: { projectId?: string, discussionId?: string }) => {
     const [existingBookmark, setExistingBookmark] = useState<{ id: string } | null>(null);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
     const { user } = useAuth();
     const { toast } = useToast();
 
@@ -45,7 +45,7 @@ export const BookmarkButton = ({ projectId, discussionId }: { projectId?: string
         };
 
         checkExistingBookmark();
-    }, [user, discussionId, projectId]);
+    }, [user, discussionId, projectId, supabase]);
 
     async function toggleBookmark() {
         if (!existingBookmark) {

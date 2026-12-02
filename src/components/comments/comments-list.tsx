@@ -1,11 +1,11 @@
 "use client";
 import { useAuth } from "@/src/contexts/AuthContext";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NewComment } from "./new-comment";
 import { CommentCard } from "./comment";
 import { Button } from "../ui/button";
 import { Comment } from "@/src/types/models";
-import { createClient } from "@/src/utils/supabase/client";
+import useSupabaseClient from "@/src/utils/supabase/client";
 import { fetchComments } from "@/src/lib/services/comment-service";
 import { useRealtimeComments } from "@/src/hooks/use-realtime-comments";
 import { ChevronDown } from "lucide-react";
@@ -25,9 +25,9 @@ export default function CommentsList({ commentedOn, replyingTo, allowNewComments
     const [count, setCount] = useState(0);
     const [hasMore, setHasMore] = useState(false);
     const hasInitialized = useRef(false);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
-    const loadMore = async () => {
+    const loadMore = useCallback(async () => {
         const nextPage = page + 1;
         const res = await fetchComments(supabase, { ...commentedOn, currentPage: nextPage });
         setCount(res.count);
@@ -43,7 +43,7 @@ export default function CommentsList({ commentedOn, replyingTo, allowNewComments
             setPage(nextPage);
         }
         setHasMore(res.totalPages > nextPage);
-    };
+    }, [page, supabase, commentedOn]);
 
     // remove deleted comment (only current user deleted comments)
     const removeComment = async (id: string) => {
@@ -57,7 +57,7 @@ export default function CommentsList({ commentedOn, replyingTo, allowNewComments
         hasInitialized.current = true;
 
         loadMore();
-    }, []);
+    }, [loadMore]);
 
     // Realtime updates (handles inserts, updates, ! not deletes)
     useRealtimeComments(commentedOn, setComments, setCount);
