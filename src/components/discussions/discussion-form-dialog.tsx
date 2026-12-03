@@ -152,7 +152,7 @@ export default function DiscussionFormDialog({
             document.body.style.overflow = "";
             onClose?.();
         }
-    }, [open]);
+    }, [open, onClose]);
 
     useEffect(() => {
         if (!open || !data) return;

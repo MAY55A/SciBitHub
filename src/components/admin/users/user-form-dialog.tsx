@@ -34,7 +34,7 @@ export default function UserFormDialog({ data, onUpdate, onClose }: { data?: Bas
         if (currentRole !== UserRole.RESEARCHER && form.getValues("researcherType")) {
             form.setValue("researcherType", undefined);
         }
-    }, [currentRole]);
+    }, [currentRole, form]);
 
     const handleCreate = async (formData: BasicUserInputData) => {
         const res = await addUser(formData);

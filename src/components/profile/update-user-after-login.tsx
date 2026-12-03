@@ -11,7 +11,7 @@ export default function UserUpdator() {
         if (!loading && !user) {
             fetchUser();
         }
-    }, []);
+    }, [loading, user, fetchUser]);
 
     return null;
 }
