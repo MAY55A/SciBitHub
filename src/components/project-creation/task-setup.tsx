@@ -33,7 +33,7 @@ export default function TaskSetup({ buttonText, data, onSubmit, onChange, canEdi
         });
 
         return () => subscription.unsubscribe();
-    }, [form.watch]);
+    }, [form, onChange]);
 
     useEffect(() => {
         if (type !== TaskType.DATALABELLING) {
@@ -41,7 +41,7 @@ export default function TaskSetup({ buttonText, data, onSubmit, onChange, canEdi
             form.setValue("dataSource", undefined);
             setSelectedFiles([]);
         }
-    }, [type]);
+    }, [type, form]);
 
     function addField(field: FieldInputData) {
         if (fields.find(f => f.label === field.label)) {

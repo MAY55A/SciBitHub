@@ -15,7 +15,7 @@ import {
     ChartTooltipContent
 } from '@/src/components/ui/chart';
 import { useEffect, useState, useTransition } from 'react';
-import { createClient } from '@/src/utils/supabase/client';
+import useSupabaseClient from '@/src/utils/supabase/client';
 import { Button } from '../../ui/button';
 import { ChevronDown, ChevronUp, MessageCircleReply } from 'lucide-react';
 
@@ -50,7 +50,7 @@ export function DiscussionsEngagementBarGraph() {
     const [activeChart, setActiveChart] = useState<keyof typeof chartConfig>('replies');
     const [isPending, startTransition] = useTransition();
     const [data, setData] = useState<any[]>([]);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
     useEffect(() => {
         startTransition(async () => {
@@ -63,7 +63,7 @@ export function DiscussionsEngagementBarGraph() {
                 console.log(error);
             }
         });
-    }, [activeChart]);
+    }, [activeChart, supabase]);
 
     if (typeof window === 'undefined') {
         return null;

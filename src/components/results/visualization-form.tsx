@@ -33,7 +33,7 @@ export function VisualizationForm({ buttonText, buttonDisabled, data, tasks, onS
         const taskFields = task?.type === TaskType.DATALABELLING ? [fileField, ...(task.fields)] : task?.fields;
         setFields(taskFields || []);
         setIsGalleryDisabled(task?.type !== TaskType.DATACOLLECTION);
-    }, [currentTask]);
+    }, [currentTask, tasks]);
 
 useEffect(() => {
     const subscription = form.watch((values: any) => {
@@ -41,7 +41,7 @@ useEffect(() => {
     });
 
     return () => subscription.unsubscribe();
-}, [onChange]);
+}, [form, onChange]);
 
     const handleSubmit = (formData: VisualizationInputData) => {
         if (formData.type === VisualizationType.TABLE) {

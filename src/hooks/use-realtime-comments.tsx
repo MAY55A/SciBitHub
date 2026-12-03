@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { createClient } from "../utils/supabase/client";
+import useSupabaseClient from "../utils/supabase/client";
 import { Comment } from "../types/models";
 
 export const useRealtimeComments = (
@@ -7,7 +7,7 @@ export const useRealtimeComments = (
     setComments: React.Dispatch<React.SetStateAction<Comment[]>>,
     setCount: React.Dispatch<React.SetStateAction<number>>
 ) => {
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
     useEffect(() => {
         const filterKey = Object.keys(commentedOn)[0];
@@ -68,5 +68,5 @@ export const useRealtimeComments = (
         return () => {
             supabase.removeChannel(channel);
         };
-    }, [commentedOn]);
+    }, [commentedOn, supabase, setComments, setCount]);
 };

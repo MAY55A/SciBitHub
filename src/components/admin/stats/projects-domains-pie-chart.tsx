@@ -1,6 +1,6 @@
 'use client'
 
-import { createClient } from '@/src/utils/supabase/client';
+import useSupabaseClient from '@/src/utils/supabase/client';
 import { startTransition, useEffect, useMemo, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/src/components/ui/card';
 import { ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/src/components/ui/chart';
@@ -24,7 +24,7 @@ const createDomainChartConfig = (baseColor: string, domains: string[]) => {
 
 export default function ProjectsDomainsPieChart() {
     const [data, setData] = useState<{ domain: string, count: number }[]>([]);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
     useEffect(() => {
         startTransition(async () => {
@@ -35,7 +35,7 @@ export default function ProjectsDomainsPieChart() {
                 console.log(error);
             }
         });
-    }, []);
+    }, [supabase]);
 
     const chartConfig = useMemo(() => {
         const domains = data.map((item) => item.domain);

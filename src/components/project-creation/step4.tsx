@@ -43,7 +43,7 @@ export default function Step4({ data, onUpdate, onNext, onBack, onSaveStep, onSa
         const coverImageChanged = watchedFields.coverImage !== data.coverImage;
         const linksChanged = !areEqualArrays(watchedFields.links, data.links);
         setIsSaved(!coverImageChanged && !linksChanged);
-    }, [watchedFields.coverImage, watchedFields.links]);
+    }, [watchedFields.coverImage, watchedFields.links, data.coverImage, data.links]);
 
 
     const saveData = (data: Partial<ProjectInputData>) => {

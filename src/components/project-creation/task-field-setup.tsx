@@ -26,7 +26,7 @@ export default function TaskFieldSetup({ className, icon: Icon, triggerText, tit
 
     useEffect(() => {
         fieldForm.setValue("params", {});
-    }, [type]);
+    }, [type, fieldForm]);
 
     const handleSubmit = (data: FieldInputData) => {
         const params = fieldForm.getValues("params");
