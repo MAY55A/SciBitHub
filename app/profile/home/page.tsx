@@ -14,7 +14,7 @@ export default function MyProfile() {
         if(!loading && !user) {
             fetchUser();
         }
-    }, []);
+    }, [loading, user, fetchUser]);
 
     if (loading || !user) {
         return <ProfileSkeleton />;
