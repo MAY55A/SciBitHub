@@ -46,7 +46,7 @@ export function DiscussionCard({ discussion, editable = false }: { discussion: D
                 </div>
             </CardHeader>
             <CardContent>
-                <Link href="/discussions/[id]" as={`/discussions/${discussion.id}`}>
+                <Link href={`/discussions/${discussion.id}`}>
                     <h2
                         className="flex text-base capitalize font-bold mb-4"
                     >

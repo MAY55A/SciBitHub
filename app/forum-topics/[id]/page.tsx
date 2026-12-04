@@ -28,7 +28,7 @@ export default async function TopicPage({ params }: { params: Promise<{ id: stri
         <div className="w-full p-4">
             <ViewTracker topicId={topic.id} />
             <div className="flex flex-col gap-4 px-8">
-                <Link href="/projects/[id]?tab=forum" as={`/projects/${topic.project.id}?tab=forum`}>
+                <Link href={`/projects/${topic.project.id}?tab=forum`}>
                     <span className="flex items-center gap-1 font-semibold text-sm underline">
                         <ChevronLeft size={15} />
                         {"Forum: " + topic.project.name}
