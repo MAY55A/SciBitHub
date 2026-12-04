@@ -1,5 +1,5 @@
 import { createClient } from "@/src/utils/supabase/server";
-import { checkEmailExists, encodedRedirect } from "@/src/utils/utils";
+import { checkUserProfileExists, encodedRedirect } from "@/src/utils/utils";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
@@ -24,8 +24,14 @@ export async function GET(request: Request) {
     const { id, email, user_metadata, app_metadata } = data.session.user;
     if (app_metadata.provider === "google") {
       const username = user_metadata?.full_name;
-      // Check if user exists in the database
-      if (!(await checkEmailExists(supabase, email!))) {
+      // Check if the user has completed sign-up (has a profile in public.users)
+      const { exists, error: profileError } = await checkUserProfileExists(supabase, id);
+      if (profileError) {
+        console.error("Profile lookup failed:", profileError);
+        await supabase.auth.signOut();
+        return encodedRedirect("error", `${origin}/sign-in`, "Authentication failed");
+      }
+      if (!exists) {
         // User doesn't exist → Redirect to Step 2 after prefilled Google data
         await supabase.auth.signOut();
         return NextResponse.redirect(`${origin}/sign-up/name-and-country?id=${id}&username=${username}&email=${email}`);
