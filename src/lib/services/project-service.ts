@@ -173,7 +173,6 @@ export const updateProject = async (initialData: Partial<ProjectInputData>, newD
     const { shortDescription, longDescription, coverImage, tasks, participants, participationLevel, moderationLevel, ...filteredInputData } = newData;
 
     if (initialData.coverImage !== coverImage) {
-        console.log("updating cover image");
         if (coverImage) {
             const res = await uploadCoverImage(supabase, coverImage, initialData.id!);
             if (!res.success) {
@@ -193,7 +192,6 @@ export const updateProject = async (initialData: Partial<ProjectInputData>, newD
         }
     }
     if (JSON.stringify(initialData.participants) !== JSON.stringify(participants)) {
-        console.log("updating participants");
         const res = await updateParticipants(supabase, participants ?? [], initialData.participants ?? [], initialData.id!, newData.status!, initialData.creator);
         if (!res.success) {
             return res;
@@ -220,7 +218,6 @@ export const updateProject = async (initialData: Partial<ProjectInputData>, newD
 
 
 export const updateTasks = async (supabase: SupabaseClient<any, "public", any>, newData: any, initialData: any, files: TaskFilesMap) => {
-    console.log("Updating tasks");
     if (initialData.tasks && initialData.tasks.length > 0) {
         const newTaskIds = new Set(newData.tasks?.map((t: TaskInputData) => t.id) ?? []);
         const tasksToDelete = initialData.tasks.filter((task: TaskInputData) => !newTaskIds.has(task.id));
@@ -251,8 +248,6 @@ export const updateTasks = async (supabase: SupabaseClient<any, "public", any>, 
         updatedTasks.forEach(async (task, taskIndex) => {
             const initialTask = initialData.tasks.find((t: TaskInputData) => t.id === task.id);
             const hasFiles = updatedTasksFiles[taskIndex] && updatedTasksFiles[taskIndex].length > 0;
-            console.log("Updating task:", task);
-            console.log("Initial task:", initialTask);
 
             if (hasFiles || JSON.stringify(task) !== JSON.stringify(initialTask)) {
                 const { targetCount, dataSource, dataType, datasetPath, ...rest } = task;
