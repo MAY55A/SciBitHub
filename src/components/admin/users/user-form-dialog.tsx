@@ -155,7 +155,6 @@ export default function UserFormDialog({ data, onUpdate, onClose }: { data?: Bas
                                                 const trimmed = e.target.value.trim();
 
                                                 if (data && trimmed === "" && currentValue !== undefined) {
-                                                    console.log("set password to undefined");
                                                     form.setValue("password", undefined, { shouldDirty: true });
                                                 }
                                             }}
