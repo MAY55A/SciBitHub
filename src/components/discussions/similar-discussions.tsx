@@ -15,7 +15,7 @@ export async function SimilarDiscussions({ title, tags, category, id }: { title:
                 discussions.map((discussion) => (
                     <div key={discussion.id} className="flex flex-col gap-2 p-4 border border-input rounded-lg hover:bg-muted/50 transition-colors font-retro">
 
-                        <Link href="/discussions/[id]" as={`/discussions/${discussion.id}`}>
+                        <Link href={`/discussions/${discussion.id}`}>
                             <h2
                                 className="flex text-base capitalize font-bold"
                             >

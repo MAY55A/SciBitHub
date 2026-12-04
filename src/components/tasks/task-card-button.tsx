@@ -9,7 +9,7 @@ export const TaskCardButton = async ({taskId, status}: {taskId: string, status: 
 
     return (
         <Button className="flex items-center gap-1 mr-4" size={"sm"}>
-            <Link href="/tasks/[id]" as={`/tasks/${taskId}`}>{userRole === UserRole.CONTRIBUTOR && status === TaskStatus.ACTIVE ? "Contribute" : "View"}</Link>
+            <Link href={`/tasks/${taskId}`}>{userRole === UserRole.CONTRIBUTOR && status === TaskStatus.ACTIVE ? "Contribute" : "View"}</Link>
             <ChevronRight size={14} />
         </Button>
     );
