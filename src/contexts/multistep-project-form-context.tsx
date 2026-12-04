@@ -50,33 +50,33 @@ const CURRENT_STEP_STORAGE_KEY = "multistep_project_form_current_step";
 
 // Provider component
 export function MultistepProjectFormProvider({ children }: { children: ReactNode }) {
-    const [data, setData] = useState<ProjectInputData>(() => {
-        const savedData = sessionStorage.getItem(DATA_STORAGE_KEY);
-        return savedData ? JSON.parse(savedData) : defaultFormData;
-    });
-    const [currentStep, setCurrentStep] = useState(() => {
-        const steps = sessionStorage.getItem(CURRENT_STEP_STORAGE_KEY);
-        return Number(steps ?? "1");
-    });
-    const [completedSteps, setCompletedSteps] = useState(() => {
-        const steps = sessionStorage.getItem(COMPLETED_STEPS_STORAGE_KEY);
-        return Number(steps ?? "0");
-    });
+    const [data, setData] = useState<ProjectInputData>(defaultFormData);
+    const [currentStep, setCurrentStep] = useState(1);
+    const [completedSteps, setCompletedSteps] = useState(0);
     const [files, setFiles] = useState<TaskFilesMap>({});
+    const [isRestored, setIsRestored] = useState(false);
 
-
-    // Update sessionStorage whenever data changes
+    // Restore saved progress on the client only (sessionStorage is not available during server rendering)
     useEffect(() => {
-        sessionStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(data));
-    }, [data]);
+        const savedData = sessionStorage.getItem(DATA_STORAGE_KEY);
+        if (savedData) setData(JSON.parse(savedData));
+        setCurrentStep(Number(sessionStorage.getItem(CURRENT_STEP_STORAGE_KEY) ?? "1"));
+        setCompletedSteps(Number(sessionStorage.getItem(COMPLETED_STEPS_STORAGE_KEY) ?? "0"));
+        setIsRestored(true);
+    }, []);
+
+    // Update sessionStorage whenever data changes (only after restoring, so the defaults don't overwrite saved progress)
+    useEffect(() => {
+        if (isRestored) sessionStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(data));
+    }, [data, isRestored]);
 
     useEffect(() => {
-        sessionStorage.setItem(CURRENT_STEP_STORAGE_KEY, JSON.stringify(currentStep));
-    }, [currentStep]);
+        if (isRestored) sessionStorage.setItem(CURRENT_STEP_STORAGE_KEY, JSON.stringify(currentStep));
+    }, [currentStep, isRestored]);
 
     useEffect(() => {
-        sessionStorage.setItem(COMPLETED_STEPS_STORAGE_KEY, JSON.stringify(completedSteps));
-    }, [completedSteps]);
+        if (isRestored) sessionStorage.setItem(COMPLETED_STEPS_STORAGE_KEY, JSON.stringify(completedSteps));
+    }, [completedSteps, isRestored]);
 
     // Function to update the form data
     const updateData = (newData: Partial<ProjectInputData>) => {
