@@ -23,10 +23,6 @@ export const createProject = async (inputData: Partial<ProjectInputData>, status
         return { success: false, message: "Only public visibility is supported for free usage." };
     }
 
-    if (inputData.visibility !== undefined && inputData.visibility !== ProjectVisibility.PUBLIC) {
-        return { success: false, message: "Only public visibility is supported for free usage." };
-    }
-
     // Insert the new project into the database
     const { shortDescription, longDescription, coverImage, tasks, participants, participationLevel, moderationLevel, ...filteredInputData } = inputData;
     const { data: projectData, error: projectError } = await supabase
@@ -183,9 +179,6 @@ export const updateProject = async (initialData: Partial<ProjectInputData>, newD
         return { success: false, message: "Only public visibility is supported for free usage." };
     }
 
-    if (newData.visibility !== undefined && newData.visibility !== ProjectVisibility.PUBLIC) {
-        return { success: false, message: "Only public visibility is supported for free usage." };
-    }
     const { shortDescription, longDescription, coverImage, tasks, participants, participationLevel, moderationLevel, ...filteredInputData } = newData;
 
     if (initialData.coverImage !== coverImage) {
