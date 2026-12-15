@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { userInputDataSchema } from "@/src/types/user-form-data";
 import { signUpAction } from "@/src/lib/actions/auth-actions";
+import { createSingleFlight } from "@/src/lib/single-flight";
 import { FormMessage } from "@/src/components/custom/form-message";
-import { SubmitButton } from "@/src/components/custom/submit-button";
 import { useMultistepSignupFormContext } from "@/src/contexts/multistep-signup-form-context";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,7 +22,24 @@ export default function Signup() {
 
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [areTermsAccepted, setAreTermsAccepted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { formData, clearFormData } = useMultistepSignupFormContext();
+
+  // Only one sign-up request at a time; clear the form only after it has finished.
+  // signUpAction always ends in a redirect (success or error), so on success the page is
+  // leaving and the button stays disabled. It is re-enabled only if the call throws.
+  const [submitOnce] = useState(() =>
+    createSingleFlight(async (data: typeof formData) => {
+      setIsSubmitting(true);
+      try {
+        await signUpAction(data);
+        clearFormData();
+      } catch (err) {
+        setIsSubmitting(false);
+        throw err;
+      }
+    }),
+  );
 
   const form = useForm({
     resolver: zodResolver(userInputDataSchema),
@@ -39,9 +56,7 @@ export default function Signup() {
 
   const onSubmit = () => {
     if (isConfirmed && areTermsAccepted) {
-      const finalFormData = { ...formData };
-      signUpAction(finalFormData);
-      clearFormData();
+      submitOnce({ ...formData });
     }
   };
 
@@ -105,9 +120,9 @@ export default function Signup() {
             </ul>
           </div>
         )}
-        <SubmitButton pendingText="Signing up..." disabled={!isConfirmed || !areTermsAccepted}>
-          Sign up
-        </SubmitButton>
+        <Button type="submit" disabled={!isConfirmed || !areTermsAccepted || isSubmitting}>
+          {isSubmitting ? "Signing up..." : "Sign up"}
+        </Button>
         <Button variant={"secondary"} type="button" className="w-full" onClick={() => router.push("/sign-up/fields-of-interest")}>
           Go Back
         </Button>
