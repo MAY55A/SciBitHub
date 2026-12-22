@@ -66,7 +66,7 @@ export function TagsFilter({ for: filterType }: { for: 'discussions' | 'projects
     };
 
     return (
-        <div className="w-full flex flex-wrap items-center justify-between gap-4 border p-8 my-8 rounded-2xl" title="Filter by tags">
+        <div className="w-full flex flex-wrap items-center justify-between gap-4 border p-4 sm:p-8 my-4 sm:my-8 rounded-2xl" title="Filter by tags">
             <Filter className="text-primary" size={18} />
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
@@ -113,7 +113,7 @@ export function TagsFilter({ for: filterType }: { for: 'discussions' | 'projects
                     </Command>
                 </PopoverContent>
             </Popover>
-            <div className="flex-1 flex flex-wrap gap-2 font-retro">
+            <div className="flex-1 min-w-40 flex flex-wrap gap-2 font-retro">
                 {selectedTags.length ?
                     selectedTags.map((tag) => (
                         <Badge
@@ -132,12 +132,12 @@ export function TagsFilter({ for: filterType }: { for: 'discussions' | 'projects
                 }
             </div>
 
-            <div>
+            <div className="flex flex-wrap gap-2 ml-auto">
                 <Button
                     variant="default"
                     size="sm"
                     onClick={() => applyFilter(selectedTags)}
-                    className="text-xs ml-2 rounded-xl"
+                    className="text-xs rounded-xl"
                     disabled={!selectedTags.length}
                 >
                     Apply Filter
@@ -146,7 +146,7 @@ export function TagsFilter({ for: filterType }: { for: 'discussions' | 'projects
                     variant="secondary"
                     size="sm"
                     onClick={clearAll}
-                    className="text-xs ml-2 rounded-xl"
+                    className="text-xs rounded-xl"
                     disabled={!currentTags.length}
                 >
                     Clear Filter
