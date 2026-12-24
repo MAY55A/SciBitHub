@@ -5,7 +5,7 @@ export const visualizationInputDataSchema = z.object({
     id: z.string().optional(),
     title: z.string().max(150, "Title must contain at most 150 characters").min(5, "Title must contain at least 5 characters"),
     type: z.enum(Object.values(VisualizationType) as [string, ...string[]], {
-        errorMap: () => ({ message: "Visualization type is required" }),
+        error: "Visualization type is required",
     }),
     chart_type: z.enum(Object.values(ChartType) as [string, ...string[]]).optional(),
     table_columns: z.array(z.string()).optional(),
