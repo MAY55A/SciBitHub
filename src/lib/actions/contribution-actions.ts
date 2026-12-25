@@ -65,7 +65,7 @@ export async function hardDeleteContributions(ids: string[]) {
         return { success: false, message: "Failed to delete contribution(s)" };
     }
 
-    contributions.forEach(async (contribution) => {
+    await Promise.all(contributions.map(async (contribution) => {
         for (const field in contribution.data) {
             if (contribution.data[field].files) {
                 for (const file of contribution.data[field].files) {
@@ -73,7 +73,7 @@ export async function hardDeleteContributions(ids: string[]) {
                 }
             }
         }
-    });
+    }));
 
     return { success: true, message: "Contribution(s) deleted successfully!" };
 }

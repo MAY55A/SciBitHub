@@ -257,7 +257,7 @@ export const updateTasks = async (supabase: SupabaseClient<any, "public", any>, 
             }
         });
 
-        updatedTasks.forEach(async (task, taskIndex) => {
+        const updateResults = await Promise.all(updatedTasks.map(async (task, taskIndex) => {
             const initialTask = initialData.tasks.find((t: TaskInputData) => t.id === task.id);
             const hasFiles = updatedTasksFiles[taskIndex] && updatedTasksFiles[taskIndex].length > 0;
             console.log("Updating task:", task);
@@ -295,7 +295,13 @@ export const updateTasks = async (supabase: SupabaseClient<any, "public", any>, 
                     return { success: false, message: "Failed to update tasks" };
                 }
             }
-        });
+            return { success: true, message: "Task updated successfully!" };
+        }));
+
+        const updateFailure = updateResults.find((result) => !result.success);
+        if (updateFailure) {
+            return updateFailure;
+        }
 
         if (newTasks.length > 0) {
             const res = await insertTasks(supabase, newTasks, initialData.id, newTasksFiles);
@@ -309,7 +315,7 @@ export const updateTasks = async (supabase: SupabaseClient<any, "public", any>, 
 }
 
 const deleteTasks = async (supabase: SupabaseClient<any, "public", any>, tasks: TaskInputData[]) => {
-    tasks.forEach(async (task) => {
+    const deleteResults = await Promise.all(tasks.map(async (task) => {
         const { count } = await supabase.from("contributions").select("*", { count: "exact", head: true }).eq("task", task.id);
         // hard delete if no contributions exist
         if (!count) {
@@ -330,7 +336,13 @@ const deleteTasks = async (supabase: SupabaseClient<any, "public", any>, tasks: 
                 return { success: false, message: "Failed to delete task." };
             }
         }
-    });
+        return { success: true, message: "Task deleted successfully!" };
+    }));
+
+    const deleteFailure = deleteResults.find((result) => !result.success);
+    if (deleteFailure) {
+        return deleteFailure;
+    }
     return { success: true, message: "Tasks deleted successfully!" };
 }
 
