@@ -17,7 +17,7 @@ export default function HowItWorks() {
             <p className="text-sm text-muted-foreground font-retro mb-4">
               Browse through ongoing research projects across various domains. See project goals, data sources, and contribution needs.
             </p>
-            <Button variant="outline" className="flex gap-1"><Link href={'/projects'}>Browse Projects</Link><ChevronRight size={14} /></Button>
+            <Button asChild variant="outline" className="flex w-fit gap-1"><Link href={'/projects'}>Browse Projects<ChevronRight size={14} /></Link></Button>
           </CardContent>
         </Card>
         <Card>
@@ -26,7 +26,7 @@ export default function HowItWorks() {
             <p className="text-sm text-muted-foreground font-retro mb-4">
               Participate in projects by contributing insights and analyzing data. No special background required — just curiosity and interest.
             </p>
-            <Button variant="outline" className="flex gap-1"><Link href={'/projects'}>Contribute to Projects</Link><ChevronRight size={14} /></Button>
+            <Button asChild variant="outline" className="flex w-fit gap-1"><Link href={'/projects'}>Contribute to Projects<ChevronRight size={14} /></Link></Button>
           </CardContent>
         </Card>
         <Card>
@@ -35,7 +35,7 @@ export default function HowItWorks() {
             <p className="text-sm text-muted-foreground font-retro mb-4">
               Got a research idea? Create your own project as a casual researcher, academic, or organization. Provide context and data, define tasks, and invite the community to help.
             </p>
-            <Button variant="outline" className="flex gap-1"><Link href={'/projects/create'}>Start a Project</Link><ChevronRight size={14} /></Button>
+            <Button asChild variant="outline" className="flex w-fit gap-1"><Link href={'/projects/create'}>Start a Project<ChevronRight size={14} /></Link></Button>
           </CardContent>
         </Card>
         <Card>
@@ -44,7 +44,7 @@ export default function HowItWorks() {
             <p className="text-sm text-muted-foreground font-retro mb-4">
               Use built-in discussion boards to ask questions, share discoveries, or give feedback — structured by category and tags.
             </p>
-            <Button variant="outline" className="flex gap-1"><Link href={'/discussions'}>Browse Discussions</Link><ChevronRight size={14} /></Button>
+            <Button asChild variant="outline" className="flex w-fit gap-1"><Link href={'/discussions'}>Browse Discussions<ChevronRight size={14} /></Link></Button>
           </CardContent>
         </Card>
       </div>
