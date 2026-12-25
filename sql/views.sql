@@ -50,7 +50,7 @@ CREATE OR REPLACE VIEW projects_with_likes AS  SELECT p.id,
      LEFT JOIN projects p ON ((p.id = t.project)))
      LEFT JOIN LATERAL ( SELECT count(*) AS replies
            FROM comments c_1
-          WHERE (c_1.discussion = t.id)) c ON (true))
+          WHERE (c_1.forum_topic = t.id)) c ON (true))
      LEFT JOIN LATERAL ( SELECT count(*) FILTER (WHERE (v_1.vote = 1)) AS upvotes,
             count(*) FILTER (WHERE (v_1.vote = '-1'::integer)) AS downvotes
            FROM votes v_1
