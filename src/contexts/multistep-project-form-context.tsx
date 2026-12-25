@@ -58,11 +58,13 @@ export function MultistepProjectFormProvider({ children }: { children: ReactNode
 
     // Restore saved progress on the client only (sessionStorage is not available during server rendering)
     useEffect(() => {
-        const savedData = sessionStorage.getItem(DATA_STORAGE_KEY);
-        if (savedData) setData(JSON.parse(savedData));
-        setCurrentStep(Number(sessionStorage.getItem(CURRENT_STEP_STORAGE_KEY) ?? "1"));
-        setCompletedSteps(Number(sessionStorage.getItem(COMPLETED_STEPS_STORAGE_KEY) ?? "0"));
-        setIsRestored(true);
+        queueMicrotask(() => {
+            const savedData = sessionStorage.getItem(DATA_STORAGE_KEY);
+            if (savedData) setData(JSON.parse(savedData));
+            setCurrentStep(Number(sessionStorage.getItem(CURRENT_STEP_STORAGE_KEY) ?? "1"));
+            setCompletedSteps(Number(sessionStorage.getItem(COMPLETED_STEPS_STORAGE_KEY) ?? "0"));
+            setIsRestored(true);
+        });
     }, []);
 
     // Update sessionStorage whenever data changes (only after restoring, so the defaults don't overwrite saved progress)
@@ -95,7 +97,8 @@ export function MultistepProjectFormProvider({ children }: { children: ReactNode
 
     return (
         <MultistepProjectFormContext.Provider value={{ data, updateData, resetForm, currentStep, setCurrentStep, completedSteps, setCompletedSteps, files, setFiles }}>
-            {children}
+            {/* The step forms read their default values once, so they must not mount before the saved data is restored */}
+            {isRestored && children}
         </MultistepProjectFormContext.Provider>
     );
 }
