@@ -1,5 +1,7 @@
 import { fetchProject } from "@/src/lib/fetch-data";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { constructMetadata } from "@/src/lib/metadata";
 import { ProjectHeader } from "@/src/components/projects/project-header";
 import { ActivityStatus, ProjectStatus } from "@/src/types/enums";
 import { NotAvailable } from "@/src/components/errors/not-available";
@@ -9,6 +11,26 @@ import { SquareLoader } from "@/src/components/custom/loader";
 import { cn } from "@/src/lib/utils";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+    const { id } = await Promise.resolve(params);
+    const project = await fetchProject(id);
+
+    if (!project || project.status !== ProjectStatus.PUBLISHED || project.deleted_at) {
+        return constructMetadata({
+            title: "Project Not Found",
+            path: `/projects/${id}`,
+        });
+    }
+
+    return constructMetadata({
+        title: project.name,
+        description: project.short_description || `Explore and contribute to ${project.name} on SciBitHub.`,
+        path: `/projects/${id}`,
+        image: project.cover_image || undefined,
+        type: "article",
+    });
+}
 
 const ProjectOverview = dynamic(() => import('@/src/components/projects/project-overview'), { loading: () => <div className="w-full h-80 flex justify-center items-center "><SquareLoader /></div> });
 const ProjectContribution = dynamic(() => import('@/src/components/projects/project-contribution'), { loading: () => <div className="w-full h-80 flex justify-center items-center "><SquareLoader /></div> });

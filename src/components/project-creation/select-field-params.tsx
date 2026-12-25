@@ -12,7 +12,7 @@ export function SelectFieldParams() {
                         <FormControl>
                             <textarea
                                 className="w-full border border-input rounded p-2 placeholder:text-muted-foreground text-sm font-retro"
-                                placeholder="Enter comma-seperated options"
+                                placeholder="Enter comma-separated options"
                                 value={field.value?.join(",") ?? ""}
                                 onChange={(e) => field.onChange(e.target.value.split(",").map(opt => opt.trim()))} // Ensure trimmed values
                             />
