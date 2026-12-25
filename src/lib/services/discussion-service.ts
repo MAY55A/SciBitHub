@@ -125,9 +125,19 @@ export const updateDiscussion = async (data: DiscussionInputData, newfiles: File
         }
     }
 
-    // Delete files not in keptFiles, and await all deletions
+    const { error } = await supabase
+        .from("discussions")
+        .update({ ...data, files: [...newFilesPaths, ...keptFiles], updated_at: new Date().toISOString() })
+        .eq("id", data.id);
+
+    if (error) {
+        console.log("Database error:", error?.message);
+        return { success: false, message: "Failed to save changes." };
+    }
+
+    // Delete removed files only after the update is saved. A new file can reuse the path of a removed one.
     const deletions = data.files?.map(async (file) => {
-        if (!keptFiles.includes(file)) {
+        if (!keptFiles.includes(file) && !newFilesPaths.includes(file)) {
             await deleteFromMinIO(file);
         }
     });
@@ -139,18 +149,8 @@ export const updateDiscussion = async (data: DiscussionInputData, newfiles: File
     if (failedCount > 0) {
         return {
             success: true,
-            message: `${newFilesPaths.length} file(s) uploaded. ${failedCount} failed.`,
+            message: `Changes saved, but ${failedCount} file(s) failed to upload.`,
         };
-    }
-
-    const { error } = await supabase
-        .from("discussions")
-        .update({ ...data, files: [...newFilesPaths, ...keptFiles], updated_at: new Date().toISOString() })
-        .eq("id", data.id);
-
-    if (error) {
-        console.log("Database error:", error?.message);
-        return { success: false, message: "Failed to save changes." };
     }
 
     return {
