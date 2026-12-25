@@ -1,14 +1,40 @@
 'use client'
 
+import { useState } from "react";
 import { Button } from "@/src/components/ui/button";
+import { FormMessage } from "@/src/components/custom/form-message";
 import useSupabaseClient from "@/src/utils/supabase/client";
 
-
+// Supabase redirects to a raw JSON error page when the provider is disabled (e.g. in local development),
+// so check the project's auth settings before starting the OAuth flow
+const isGoogleProviderEnabled = async () => {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
+    });
+    if (!res.ok) return true; // settings unavailable: let Supabase handle the redirect as before
+    const settings = await res.json();
+    return settings?.external?.google === true;
+  } catch {
+    return true;
+  }
+};
 
 export function GoogleButton({ text }: { text: string }) {
   const supabase = useSupabaseClient();
+  const [error, setError] = useState<string | null>(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const loginWithGoogle = async () => {
+    setError(null);
+    setIsRedirecting(true);
+
+    if (!(await isGoogleProviderEnabled())) {
+      setError("Google sign-in is not available right now. Please use your email and password.");
+      setIsRedirecting(false);
+      return;
+    }
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -18,15 +44,18 @@ export function GoogleButton({ text }: { text: string }) {
 
     if (error) {
       console.error("Error signing in with Google:", error.message);
-      // Optionally, you can show a user-friendly message here
+      setError("Could not start Google sign-in. Please try again.");
+      setIsRedirecting(false);
     }
   };
   return (
+    <>
     <Button
       type="button"
       variant="outline"
       className="w-full opacity-50"
       onClick={loginWithGoogle}
+      disabled={isRedirecting}
     >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-5 h-5 mr-2">
         <path
@@ -36,5 +65,7 @@ export function GoogleButton({ text }: { text: string }) {
       </svg>
       {text}
     </Button>
+    {error && <FormMessage message={{ error }} />}
+    </>
   );
 }
