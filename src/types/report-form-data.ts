@@ -5,7 +5,7 @@ export const reportInputDataSchema = z.object({
     reported_link: z.string(),
     reported_type: z.string(),
     reason: z.enum(Object.values(ReportReason) as [string, ...string[]], {
-        errorMap: () => ({ message: "Please select the reason for this report" }),
+        error: "Please select the reason for this report",
     }),
     description: z.string().optional(),
 }).superRefine((data, ctx) => {

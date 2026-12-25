@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -22,7 +22,11 @@ export default function TaskFieldSetup({ className, icon: Icon, triggerText, tit
         resolver: zodResolver(fieldInputDataSchema),
         defaultValues: { required: true, label: "", type: "", ...data },
     });
-    const type = fieldForm.watch("type");
+    const type = useWatch({
+        control: fieldForm.control,
+        name: "type",
+        defaultValue: data?.type ?? "",
+    });
 
     useEffect(() => {
         fieldForm.setValue("params", {});
