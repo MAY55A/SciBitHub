@@ -91,29 +91,31 @@ export function ExportData({
 
         for (const [fileName, filePath] of entries) {
           const url = presignedUrls.get(filePath);
-          if (!url) {
+
+          try {
+            if (!url) {
+              throw new Error("Download URL unavailable");
+            }
+
+            const response = await fetch(url);
+            if (!response.ok) {
+              throw new Error(`Download failed (${response.status})`);
+            }
+
+            const blob = await response.blob();
+            folder?.file(sanitizeFilename(fileName), blob);
+          } catch {
             failedFiles++;
+
             if (failedFiles > files.size / 10) {
               throw new Error(
                 `${failedFiles} files failed to download. Please try again later.`,
               );
             }
-            continue;
           }
-          const response = await fetch(url);
-          if (!response.ok) {
-            failedFiles++;
-            if (failedFiles > files.size / 10) {
-              throw new Error(
-                `${failedFiles} files failed to download. Please try again later.`,
-              );
-            }
-            continue;
-          }
-          const blob = await response.blob();
-          folder?.file(sanitizeFilename(fileName), blob);
         }
       }
+
       const zipBlob = await zip.generateAsync({ type: "blob" });
       saveAs(zipBlob, `${safeTask}-results.zip`);
       toast({
