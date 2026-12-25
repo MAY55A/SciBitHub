@@ -4,12 +4,12 @@ import { FieldType, ModerationLevel, ParticipationLevel, ProjectDomain, ProjectV
 export const fieldInputDataSchema = z.object({
     label: z.string().nonempty("Required"),
     type: z.enum(Object.values(FieldType) as [string, ...string[]], {
-        errorMap: () => ({ message: "Required" }),
+        error: "Required",
     }),
     required: z.boolean(),
     placeholder: z.string().optional(),
     description: z.string().optional(),
-    params: z.object(<any>{}).optional(),
+    params: z.record(z.string(), z.any()).optional(),
 });
 
 export const taskInputDataSchema = z.object({
@@ -18,7 +18,7 @@ export const taskInputDataSchema = z.object({
     description: z.string().nonempty("Required").min(10, "Description must be at least 10 characters"),
     tutorial: z.string().nonempty("Required").min(20, "Tutorial must be at least 20 characters"),
     type: z.enum(Object.values(TaskType) as [string, ...string[]], {
-        errorMap: () => ({ message: "Required" }),
+        error: "Required",
     }),
     dataSource: z
         .custom<File[]>((val) => val instanceof FileList || Array.isArray(val), {
@@ -38,7 +38,7 @@ export const projectInputDataSchema = z.object({
     shortDescription: z.string().min(30, "Short description must contain at least 30 characters").max(200, "Short description must contain at most 200 characters"),
     longDescription: z.string().min(200, "Long description must contain at least 200 characters"),
     domain: z.enum(Object.values(ProjectDomain) as [string, ...string[]], {
-        errorMap: () => ({ message: "Please select a domain" }),
+        error: "Please select a domain",
     }),
     scope: z.enum(Object.values(Scope) as [string, ...string[]]),
     countries: z.array(z.string()).optional(),

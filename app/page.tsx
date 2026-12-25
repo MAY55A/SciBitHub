@@ -7,11 +7,11 @@ import LatestProjects from "@/src/components/home/latest-projects";
 import LatestDiscussions from "@/src/components/home/latest-discussions";
 import HowItWorks from "@/src/components/home/how-it-works";
 
-export const metadata: Metadata = {
-  alternates: {
-    canonical: '/',
-  },
-};
+import { constructMetadata } from "@/src/lib/metadata";
+
+export const metadata: Metadata = constructMetadata({
+  path: "/",
+});
 
 export default async function Home(props: { searchParams?: Promise<{ error?: string; error_description?: string; message?: string }> }) {
   const searchParams = await props.searchParams;
