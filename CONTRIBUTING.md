@@ -47,11 +47,14 @@ Make sure you have the following installed before getting started:
 
 ## Local Development Setup
 
-### 1. Clone the repository
+### 1. Fork and clone the repository
+
+[Fork the repository](https://github.com/MAY55A/SciBitHub/fork) on GitHub, then clone your fork and add the main repository as `upstream`:
 
 ```bash
-git clone https://github.com/MAY55A/SciBitHub.git
+git clone https://github.com/<your-username>/SciBitHub.git
 cd SciBitHub
+git remote add upstream https://github.com/MAY55A/SciBitHub.git
 ```
 
 ### 2. Install dependencies
@@ -150,20 +153,37 @@ Supabase and MinIO restart automatically with Docker Desktop.
 
 ## Submitting Changes
 
-1. Fork the repository and create a new branch:
+1. Create a new branch from the latest `dev`:
    ```bash
-   git checkout -b feature/your-feature-name
+   git fetch upstream
+   git checkout -b fix/short-description upstream/dev
    ```
+   Start the branch name with the type of change, such as `feat/`, `fix/`, `docs/` or `chore/`.
 2. Make your changes and test them locally
 3. Run the linter and fix any linting errors:
    ```bash
    npm run lint
+   ```
 4. Commit following the [commit guidelines](#commit-guidelines) below
-5. Push your branch and open a **Pull Request** against `dev`
+5. Push the branch to your fork and open a **Pull Request** against `dev`:
+   ```bash
+   git push -u origin fix/short-description
+   ```
 6. Fill in the PR description explaining what you changed and why
 7. Wait for review — we aim to respond within a week
 
 > **Note:** All pull requests should target the `dev` branch, not `main`. Changes are merged into `main` only after review and testing.
+
+### Keeping your branch up to date
+
+If `dev` changes while you are working or waiting for review, update your branch:
+
+```bash
+git fetch upstream
+git rebase upstream/dev
+```
+
+If you already pushed the branch, push it again with `git push --force-with-lease`.
 
 ---
 
