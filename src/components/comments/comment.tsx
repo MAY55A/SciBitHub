@@ -128,7 +128,7 @@ export function CommentCard({ comment, currentUser, replyingTo, onDelete }: { co
                                         </>}
                                 </Button>
                             )}
-                            {(creator && currentUser?.id === creator.id) || currentUser?.role === "admin" &&
+                            {((creator && currentUser?.id === creator.id) || currentUser?.role === "admin") &&
                                 <CustomAlertDialog
                                     buttonClass="flex gap-1 items-center text-xs h-8 px-1"
                                     buttonIcon={Trash2}
