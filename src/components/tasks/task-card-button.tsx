@@ -8,9 +8,11 @@ export const TaskCardButton = async ({taskId, status}: {taskId: string, status: 
     const userRole = await getCurrentUserRole();
 
     return (
-        <Button className="flex items-center gap-1 mr-4" size={"sm"}>
-            <Link href="/tasks/[id]" as={`/tasks/${taskId}`}>{userRole === UserRole.CONTRIBUTOR && status === TaskStatus.ACTIVE ? "Contribute" : "View"}</Link>
-            <ChevronRight size={14} />
+        <Button asChild className="flex items-center gap-1 mr-4" size={"sm"}>
+            <Link href="/tasks/[id]" as={`/tasks/${taskId}`}>
+                {userRole === UserRole.CONTRIBUTOR && status === TaskStatus.ACTIVE ? "Contribute" : "View"}
+                <ChevronRight size={14} />
+            </Link>
         </Button>
     );
 }
