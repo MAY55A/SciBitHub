@@ -4,7 +4,7 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { ProjectInputData, projectInputDataSchema } from "@/src/types/project-form-data";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import TagsInput from "../custom/tags-input";
 import { ChevronRight } from "lucide-react";
@@ -17,7 +17,6 @@ import { MarkdownEditor } from "../custom/markdown-editor";
 
 export default function Step1({ initialName, data, onUpdate, onNext, onSaveStep, onSaveProject, dataChanged }: { initialName?: string, data: ProjectInputData, onUpdate: (data: Partial<ProjectInputData>) => void, onNext: () => void, onSaveStep: () => void, onSaveProject: (data: Partial<ProjectInputData>, status: ProjectStatus) => void, dataChanged?: boolean }) {
     const [isVerifiying, setIsVerifying] = useState(false);
-    const [isSaved, setIsSaved] = useState(false);
     const form = useForm({
         resolver: zodResolver(projectInputDataSchema.pick({ name: true, shortDescription: true, longDescription: true, domain: true, tags: true })),
         defaultValues: data,
@@ -45,7 +44,6 @@ export default function Step1({ initialName, data, onUpdate, onNext, onSaveStep,
                 }
             }
             onUpdate({ ...data });
-            setIsSaved(true);
             onSaveStep();
         } catch (error) {
             console.error("Error checking name:", error);
@@ -55,13 +53,10 @@ export default function Step1({ initialName, data, onUpdate, onNext, onSaveStep,
             });
         }
     };
-    const watchedFields = form.watch();
-    useEffect(() => {
-        const same = watchedFields.name.length > 0 && watchedFields.name === data.name &&
-            watchedFields.shortDescription === data.shortDescription && watchedFields.longDescription === data.longDescription &&
-            watchedFields.domain === data.domain && areEqualArrays(watchedFields.tags, data.tags);
-        setIsSaved(same);
-    }, [JSON.stringify(watchedFields)]);
+    const watchedFields = useWatch({ control: form.control, defaultValue: data });
+    const isSaved = (watchedFields.name?.length ?? 0) > 0 && watchedFields.name === data.name &&
+        watchedFields.shortDescription === data.shortDescription && watchedFields.longDescription === data.longDescription &&
+        watchedFields.domain === data.domain && areEqualArrays(watchedFields.tags, data.tags);
 
     return (
         <Form {...form}>

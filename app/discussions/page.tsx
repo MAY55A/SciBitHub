@@ -1,5 +1,7 @@
 import Search from "@/src/components/custom/search-bar";
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { constructMetadata } from "@/src/lib/metadata";
 import { HeroSection } from "@/src/components/custom/hero-section";
 import Discussions from "@/src/components/discussions/discussions";
 import DiscussionFormDialog from "@/src/components/discussions/discussion-form-dialog";
@@ -7,6 +9,12 @@ import { CategoriesCarousel } from "@/src/components/discussions/categories-caro
 import { TagsFilter } from "@/src/components/custom/tags-filter";
 import { SortByDropdown } from "@/src/components/discussions/sort-by-dropdown";
 import DiscussionsSkeleton from "@/src/components/skeletons/discussions-skeleton";
+
+export const metadata: Metadata = constructMetadata({
+    title: "Discussions",
+    description: "Join public conversations, explore ideas, and challenge perspectives.",
+    path: "/discussions",
+});
 
 export default async function Page(props: {
     searchParams?: Promise<{
@@ -42,7 +50,7 @@ export default async function Page(props: {
                 <h2 className="font-semibold text-lg">Filter by Category</h2>
                 <CategoriesCarousel />
                 <TagsFilter for="discussions" />
-                <div className="w-full flex justify-between gap-8 border-b border-muted-foreground/30 p-8 rounded-t-lg">
+                <div className="w-full flex flex-wrap items-center justify-between gap-4 md:gap-8 border-b border-muted-foreground/30 py-8 sm:px-8 rounded-t-lg">
                     <Search placeholder="Search discussions..." />
                     <SortByDropdown />
                 </div>
