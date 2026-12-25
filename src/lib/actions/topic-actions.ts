@@ -33,7 +33,7 @@ export const createTopic = async (data: TopicInputData) => {
             message_template: "{user.username} created a new topic {forum_topic.title} in {project.name} forum.",
             user_id: user.data.user.id,
             topic_id: topicData.id,
-            action_url: `/forum_topics/${topicData.id}`
+            action_url: `/forum-topics/${topicData.id}`
         };
         const { error: notifError } = await supabase.from("notifications").insert(notification);
         if (notifError) {
@@ -72,7 +72,7 @@ export async function toggleIsFeatured(is_featured: boolean, id: string, client?
             recipient_id: topic.creator,
             message_template: `Your forum topic {forum_topic.title} has been ${action}ed as featured.`,
             topic_id: id,
-            action_url: `/forum_topics/${id}`
+            action_url: `/forum-topics/${id}`
         };
         const { error: notifError } = await supabase.from("notifications").insert(notification);
         if (notifError) {
