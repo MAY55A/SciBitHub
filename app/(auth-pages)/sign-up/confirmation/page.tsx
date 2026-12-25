@@ -97,11 +97,14 @@ export default function Signup() {
           <div className="text-sm text-red-500">
             <h3>{!form.formState.isValid}</h3>
             <ul>
-              {Object.entries(form.formState.errors).map(([field, error]) => (
-                <li key={field}>
-                  - {error.message}
-                </li>
-              ))}
+              {Object.entries(form.formState.errors).map(([field, error]) => {
+                const message = error?.message;
+                return typeof message === "string" ? (
+                  <li key={field}>
+                    - {message}
+                  </li>
+                ) : null;
+              })}
             </ul>
           </div>
         )}

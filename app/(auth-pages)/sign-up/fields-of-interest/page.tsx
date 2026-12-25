@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMultistepSignupFormContext } from "@/src/contexts/multistep-signup-form-context";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userInputDataSchema } from "@/src/types/user-form-data";
 import { Button } from "@/src/components/ui/button";
@@ -18,8 +18,12 @@ export default function FieldsOfInterestSelection() {
         resolver: zodResolver(userInputDataSchema.pick({ fieldsOfInterest: true, role: true })),
         defaultValues: { fieldsOfInterest: formData.fieldsOfInterest },
     });
-    const { setValue, watch, handleSubmit } = form;
-    const selectedInterests = watch("fieldsOfInterest");
+    const { setValue, control, handleSubmit } = form;
+    const selectedInterests = useWatch({
+        control,
+        name: "fieldsOfInterest",
+        defaultValue: formData.fieldsOfInterest,
+    });
     const handleSelect = (newSelection: string[]) => {
         setValue("fieldsOfInterest", newSelection);
     };
