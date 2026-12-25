@@ -3,6 +3,11 @@ import { areEqualArrays, debounce, formatDate } from "@/src/utils/utils";
 
 describe("core utility helpers", () => {
   describe("areEqualArrays", () => {
+    it("distinguishes arrays containing commas", () => {
+      expect(areEqualArrays(["a,b", "c"], ["a", "b,c"])).toBe(false);
+      expect(areEqualArrays(["a,b", "c"], ["c", "a,b"])).toBe(true);
+    });
+
     it("returns true for arrays with the same items regardless of order", () => {
       expect(areEqualArrays(["b", "a"], ["a", "b"])).toBe(true);
     });

@@ -20,7 +20,9 @@ export function encodedRedirect(
 export const areEqualArrays = (arr1?: any[], arr2?: any[]) => {
   if (!arr1 || !arr2) return arr1 == arr2;
   if (arr1.length !== arr2.length) return false;
-  return [...arr1].sort().toString() === [...arr2].sort().toString();
+  const sorted1 = [...arr1].sort();
+  const sorted2 = [...arr2].sort();
+  return sorted1.every((value, i) => String(value) === String(sorted2[i]));
 };
 
 export function fileToBase64(file: File): Promise<string> {
