@@ -33,7 +33,7 @@ export const basicUserInputDataSchema = z.object({
     password: userInputDataSchema.shape.password,
     email: userInputDataSchema.shape.email,
     role: z.enum(Object.values(UserRole) as [string, ...string[]], {
-        errorMap: () => ({ message: "Role is required" }),
+        error: "Role is required",
     }),
     researcherType: z.enum(["academic", "organization", "casual"]).optional(),
 }).superRefine((data, ctx) => {
