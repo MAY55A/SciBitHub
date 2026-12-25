@@ -92,6 +92,7 @@ export const fetchProject = async (
         console.error("Error fetching project:", error);
         return null;
     }
+    if (!data) return null;
     const { creator_info, ...projectData } = data;
     return { ...projectData, creator: creator_info, };
 }
@@ -111,6 +112,7 @@ export const fetchProjectForEditing = async (
         console.error("Error fetching project:", error);
         return null;
     }
+    if (!data) return null;
     return { ...data, creator: { id: data.creator } };
 }
 
@@ -132,6 +134,7 @@ export const fetchTask = async (
         console.error("Error fetching task:", error);
         return null;
     }
+    if (!data) return null;
     data.contributions = data.contributions[0].count;
     return data;
 }
