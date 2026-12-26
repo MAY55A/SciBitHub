@@ -126,7 +126,6 @@ export const columnsWithUser: ColumnDef<ParticipationRequest>[] = [
             return <ValidationStatusUI status={status} withBorder />
         },
         filterFn: (row, columnId, filterValue) => {
-            console.log("filterValue", filterValue)
             // exclude deleted requests from the filter to not filter based on their status
             if (row.original.deleted_at) {
                 return false

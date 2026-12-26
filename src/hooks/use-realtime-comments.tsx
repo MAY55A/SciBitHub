@@ -24,7 +24,6 @@ export const useRealtimeComments = (
                     filter: `${filterKey}=eq.${filterValue}`
                 },
                 async (payload) => {
-                    console.log("Realtime Event:", payload.eventType, payload);
 
                     // Manually join user data
                     if (payload.eventType === "INSERT") {
