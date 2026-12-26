@@ -48,7 +48,7 @@ export const postComment = async (data: any, commentPage: string) => {
             notification = {
                 topic_id: comment.forum_topic,
                 message_template: `{user.username} replied to your topic: {forum_topic.title} ↩ .`,
-                action_url: `/forum_topics/${comment.topic_id}#${commentData.id}`,
+                action_url: `/forum-topics/${comment.forum_topic}#${commentData.id}`,
             }
         } else if (commentData.parent_comment) {
             notification = {

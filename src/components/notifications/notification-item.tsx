@@ -79,7 +79,7 @@ export function parseNotification(
                 return (
                     <Link
                         key={i}
-                        href={`/${entityKey}s/${entity.id}`} // ex: '/users/123'
+                        href={`/${entityKey === 'forum_topic' ? 'forum-topics' : `${entityKey}s`}/${entity.id}`} // ex: '/users/123', '/forum-topics/123'
                         className={cn('hover:underline font-medium', entityKey === 'user' ? 'text-primary' : 'text-green')}
                         onClick={(e) => e.stopPropagation()} // Prevent parent link triggering
                     >
