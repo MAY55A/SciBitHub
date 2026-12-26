@@ -18,7 +18,7 @@ export default async function Page({
 
     return (
         <div className="flex flex-col w-full gap-12 p-16 mx-8">
-            <Link href="/projects/[id]" as={`/projects/${project}`}>
+            <Link href={`/projects/${project}`}>
                 <span className="flex items-center gap-1 font-semibold text-sm underline font-retro hover:text-primary">
                     <ChevronLeft size={15} />
                     Back to Project

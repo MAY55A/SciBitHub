@@ -11,7 +11,7 @@ export function TaskHeader({ task }: { task: Task }) {
     return (
         <div className="relative w-full flex flex-col min-h-[30vh] p-8 rounded-lg bg-muted/40">
             <div className="w-full flex justify-between gap-4">
-                <Link href="/projects/[id]?tab=contribution" as={`/projects/${task.project.id}?tab=contribution`}>
+                <Link href={`/projects/${task.project.id}?tab=contribution`}>
                     <span className="flex items-center gap-1 font-semibold text-sm underline font-retro">
                         <ChevronLeft size={15} />
                         {"Project: " + task.project.name}

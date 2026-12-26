@@ -21,13 +21,13 @@ export function ContributionHeader({ contribution, showActions }: { contribution
                 <p><strong className="text-muted-foreground mr-2">+ ID :</strong> {contribution.id} </p>
                 <p><strong className="text-muted-foreground mr-2">+ Type :</strong> {contribution.task.type} </p>
                 <p><strong className="text-muted-foreground mr-2">+ Task :</strong>
-                    <Link href="/tasks/[id]" as={`/tasks/${contribution.task.id}`} className="hover:underline">
+                    <Link href={`/tasks/${contribution.task.id}`} className="hover:underline">
                         {contribution.task.title}
                         {contribution.task.deleted_at && " (deleted)"}
                     </Link>
                 </p>
                 <p><strong className="text-muted-foreground mr-2">+ Project :</strong>
-                    <Link href="/projects/[id]" as={`/projects/${contribution.task.project.id}`} className="hover:underline">
+                    <Link href={`/projects/${contribution.task.project.id}`} className="hover:underline">
                         {contribution.task.project.name}
                     </Link>
                 </p>

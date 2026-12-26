@@ -22,7 +22,7 @@ export function TopicCard({ topic }: { topic: ForumTopic }) {
                         Posted {formatDate(topic.created_at!)}
                     </span>
                 </div>
-                <Link href="/forum-topics/[id]" as={`/forum-topics/${topic.id}`}>
+                <Link href={`/forum-topics/${topic.id}`}>
                     <h3
                         className="text-base capitalize font-bold"
                     >

@@ -33,7 +33,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 
     return (
         <div className="w-full p-8 space-y-6">
-            <Link href="/tasks/[id]" as={`/tasks/${id}`}>
+            <Link href={`/tasks/${id}`}>
                 <span className="flex items-center gap-1 font-semibold text-sm underline font-retro">
                     <ChevronLeft size={15} />
                     {"Task: " + data.title}
