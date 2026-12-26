@@ -38,5 +38,15 @@ describe("core utility helpers", () => {
       expect(formatDate(todayIso)).toBe("Today");
       expect(formatDate(threeDaysAgoIso)).toBe("3d ago");
     });
+
+    it("labels yesterday as Yesterday across a month boundary", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 2, 1, 12, 0, 0));
+
+      expect(formatDate(new Date(2026, 1, 28, 12, 0, 0).toISOString())).toBe("Yesterday");
+      expect(formatDate(new Date(2026, 1, 28, 12, 0, 0).toISOString(), true)).toBe("Yesterday at 12:00 PM");
+
+      vi.useRealTimers();
+    });
   });
 });

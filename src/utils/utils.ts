@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { SupabaseClient } from "@supabase/supabase-js";
-import { format } from "date-fns";
+import { differenceInCalendarDays, format } from "date-fns";
 
 /**
  * Redirects to a specified path with an encoded message as a query parameter.
@@ -74,7 +74,7 @@ export const formatDate = (dateString: string, showTime: boolean = false): strin
   }
 
   // Yesterday
-  if (seconds < intervals.day * 2 && date.getDate() === now.getDate() - 1) {
+  if (seconds < intervals.day * 2 && differenceInCalendarDays(now, date) === 1) {
     return format(date, showTime ? "'Yesterday at' h:mm a" : "'Yesterday'");
   }
 
