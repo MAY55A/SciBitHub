@@ -11,6 +11,13 @@ describe("core utility helpers", () => {
       expect(areEqualArrays(["a"], ["a", "b"])).toBe(false);
       expect(areEqualArrays(["a", "c"], ["a", "b"])).toBe(false);
     });
+
+    it("treats undefined and empty arrays as equal", () => {
+      expect(areEqualArrays(undefined, undefined)).toBe(true);
+      expect(areEqualArrays(undefined, [])).toBe(true);
+      expect(areEqualArrays([], undefined)).toBe(true);
+      expect(areEqualArrays(undefined, ["a"])).toBe(false);
+    });
   });
 
   describe("debounce", () => {

@@ -18,7 +18,7 @@ export function encodedRedirect(
 }
 
 export const areEqualArrays = (arr1?: any[], arr2?: any[]) => {
-  if (!arr1 || !arr2) return arr1 == arr2;
+  if (!arr1 || !arr2) return (arr1?.length ?? 0) === 0 && (arr2?.length ?? 0) === 0;
   if (arr1.length !== arr2.length) return false;
   return [...arr1].sort().toString() === [...arr2].sort().toString();
 };
