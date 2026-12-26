@@ -330,9 +330,15 @@ const deleteTasks = async (supabase: SupabaseClient<any, "public", any>, tasks: 
 }
 
 const uploadCoverImage = async (supabase: SupabaseClient<any, "public", any>, coverImage: string, projectId: string) => {
-    const imageBlob = base64ToFile(coverImage);
-    if (!imageBlob) {
+    if (!coverImage?.startsWith("data:image/")) {
         console.error("Invalid cover image format.");
+        return { success: false, message: "Failed to upload cover image" };
+    }
+    let imageBlob: Blob;
+    try {
+        imageBlob = base64ToFile(coverImage);
+    } catch (error) {
+        console.error("Invalid cover image format.", error);
         return { success: false, message: "Failed to upload cover image" };
     }
     const imagePath = `cover_images/${projectId}`;
@@ -346,7 +352,11 @@ const uploadCoverImage = async (supabase: SupabaseClient<any, "public", any>, co
     } else {
         const { data } = supabase.storage.from("projects").getPublicUrl(imagePath);
         const coverImageUrl = `${data.publicUrl}?v=${Date.now()}`; // Cache-busting URL
-        await supabase.from("projects").update({ cover_image: coverImageUrl }).eq("id", projectId);
+        const { error: updateError } = await supabase.from("projects").update({ cover_image: coverImageUrl }).eq("id", projectId);
+        if (updateError) {
+            console.error("Error updating cover image:", updateError);
+            return { success: false, message: "Failed to upload cover image" };
+        }
         return { success: true, message: "Cover image updated successfully!" };
     }
 }
