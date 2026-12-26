@@ -2,14 +2,14 @@
 
 import { LucideHeart } from "lucide-react";
 import { Button } from "../ui/button";
-import { createClient } from "@/src/utils/supabase/client";
+import useSupabaseClient from "@/src/utils/supabase/client";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/src/contexts/AuthContext";
 
 export const LikeButton = ({ projectId, likes, creatorId }: { projectId: string, likes: number, creatorId?: string }) => {
     const [existingLike, setExistingLike] = useState<{ id: String } | null>(null);
     const [currentLikes, setCurrentLikes] = useState(likes);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
     const { user } = useAuth();
 
     useEffect(() => {
@@ -27,7 +27,7 @@ export const LikeButton = ({ projectId, likes, creatorId }: { projectId: string,
 
             checkExistingLike();
         }
-    }, [user, projectId]);
+    }, [user, projectId, supabase]);
 
     async function like() {
         if (!existingLike) {

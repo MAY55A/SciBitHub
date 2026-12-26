@@ -31,7 +31,7 @@ export default function NameAndCountryForm() {
         if (email && username && id) {
             updateFormData({ email, username, id, password: "" });
         }
-    }, []);
+    }, [email, username, id, updateFormData]);
     const form = useForm({
         resolver: zodResolver(userInputDataSchema.pick({ username: true, country: true })),
         defaultValues: { username: formData.username, country: formData.country },

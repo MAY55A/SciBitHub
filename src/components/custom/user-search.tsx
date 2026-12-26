@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
@@ -20,7 +20,7 @@ export default function UserSearch({ onSelectUser }: UserSearchProps) {
     const [users, setUsers] = useState<PublicUser[]>([]);
     const [loading, setLoading] = useState(false);
 
-    const fetchUsers = debounce(async (searchTerm: string) => {
+    const fetchUsers = useMemo(() => debounce(async (searchTerm: string) => {
         if (!searchTerm) {
             setUsers([]);
             return;
@@ -37,12 +37,12 @@ export default function UserSearch({ onSelectUser }: UserSearchProps) {
         else setUsers(data || []);
 
         setLoading(false);
-    }, 300);
+    }, 300), []);
 
     useEffect(() => {
         fetchUsers(value);
         return () => fetchUsers.cancel();
-    }, [value]);
+    }, [value, fetchUsers]);
 
     return (
         <Popover open={open} onOpenChange={setOpen}>

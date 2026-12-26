@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "../ui/button";
-import { createClient } from "@/src/utils/supabase/client";
+import useSupabaseClient from "@/src/utils/supabase/client";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { cn } from "@/src/lib/utils";
@@ -12,7 +12,7 @@ export const VoteButtons = ({ voted_id, voted_type, upvotes, downvotes, creatorI
     const [existingVote, setExistingVote] = useState<{ id: String, vote: number } | null>(null);
     const [currentUpvotes, setCurrentUpvotes] = useState(upvotes);
     const [currentDownvotes, setCurrentDownvotes] = useState(downvotes);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
     const { user } = useAuth();
     const pathname = usePathname();
 
@@ -32,7 +32,7 @@ export const VoteButtons = ({ voted_id, voted_type, upvotes, downvotes, creatorI
 
             checkExistingVote();
         }
-    }, [user, voted_id, voted_type]);
+    }, [user, voted_id, voted_type, supabase]);
 
     async function vote(vote_value: -1 | 1) {
         if (!existingVote) {

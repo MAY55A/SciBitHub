@@ -15,7 +15,7 @@ import {
     ChartTooltipContent
 } from '@/src/components/ui/chart';
 import { useEffect, useState, useTransition } from 'react';
-import { createClient } from '@/src/utils/supabase/client';
+import useSupabaseClient from '@/src/utils/supabase/client';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/ui/select';
 
 const chartConfig = {
@@ -34,7 +34,7 @@ export function DiscussionsGrowthChart() {
     }[]>([]);
     const [selectedInterval, setSelectedInterval] = useState(7);
     const [isPending, startTransition] = useTransition();
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
     useEffect(() => {
         startTransition(async () => {
@@ -47,7 +47,7 @@ export function DiscussionsGrowthChart() {
                 console.log(error);
             }
         });
-    }, [selectedInterval]);
+    }, [selectedInterval, supabase]);
 
     return (
         <Card className='@container/card'>
