@@ -117,6 +117,7 @@ export const insertTasks = async (
     }
 
     // update file paths and upload files
+    const failedTaskNumbers: number[] = [];
     const tasksWithFiles = (await Promise.all(
         insertedTasks.map(async (task, taskIndex) => {
             const taskId = task.id;
@@ -134,6 +135,7 @@ export const insertTasks = async (
                     );
                 } catch (error) {
                     console.error(`Failed to upload task ${taskIndex + 1} dataset`, error);
+                    failedTaskNumbers.push(taskIndex + 1);
                     return null;
                 }
                 // Update the task with the correct file path
@@ -148,6 +150,13 @@ export const insertTasks = async (
 
         })
     )).filter(task => task !== null);
+
+    if (failedTaskNumbers.length > 0) {
+        return {
+            success: false,
+            message: `Failed to upload dataset for task(s): ${failedTaskNumbers.join(", ")}`,
+        };
+    }
 
     const { error: updateError } = await supabase
         .from("tasks")
