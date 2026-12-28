@@ -15,7 +15,7 @@ export default function Layout({
     children: React.ReactNode;
 }>) {
     return (
-        <main className="flex items-center justify-center sm:h-[calc(100vh-8rem)] pt-4">
+        <main className="flex items-center justify-center sm:min-h-[calc(100vh-8rem)] pt-4 pb-10">
             <MultistepSignupFormContextProvider>{children}</MultistepSignupFormContextProvider>
         </main>
     );
