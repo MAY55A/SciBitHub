@@ -1,16 +1,15 @@
 "use client";
 
 import MDEditor from "@uiw/react-md-editor";
-import { useTheme } from "next-themes";
+import { useMarkdownColorMode } from "@/src/hooks/use-markdown-color-mode";
 import rehypeSanitize from "rehype-sanitize";
 
 export const MarkdownEditor = ({ className, minHeight, maxHeight, value, onChange }: { className?: string, minHeight?: number, maxHeight?: number, value?: string, onChange: any }) => {
-    const { resolvedTheme } = useTheme();
-    const currentTheme = resolvedTheme === 'dark' ? 'dark' : 'light';
+    const colorMode = useMarkdownColorMode();
 
     return (
         <MDEditor
-            data-color-mode={currentTheme}
+            data-color-mode={colorMode}
             preview="edit"
             previewOptions={{
                 rehypePlugins: [[rehypeSanitize]],
