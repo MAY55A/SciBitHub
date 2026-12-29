@@ -18,9 +18,12 @@ export const createContribution = async (data: any, taskId: string, moderation: 
     const userId = user.data.user.id;
     const contributionDir = `contributions/task-${taskId}`;
 
+    // Files uploaded together can share a timestamp, so each path also gets a number
+    let fileCount = 0;
+
     // Function to handle file uploads
     const uploadFile = async (file: File) => {
-        const filePath = `${contributionDir}/${Date.now()}-${userId}`;
+        const filePath = `${contributionDir}/${Date.now()}-${userId}-${fileCount++}`;
         try {
             await uploadFileToMinIO(file, filePath);
             return filePath;
