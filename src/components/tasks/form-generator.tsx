@@ -126,14 +126,12 @@ export const FormGenerator = (
                         return (
                             <label
                                 key={option}
-                                htmlFor={option}
                                 className={cn("p-4 rounded-xl border cursor-pointer transition-all text-foreground block",
                                     isSelected ? 'bg-muted ring-1 ring-ring' : 'bg-background'
                                 )}
                             >
                                 <input
                                     type="radio"
-                                    id={option}
                                     name={field.label}
                                     value={option}
                                     required={field.required}
