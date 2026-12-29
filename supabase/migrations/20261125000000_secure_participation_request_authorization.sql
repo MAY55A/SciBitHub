@@ -84,7 +84,9 @@ BEGIN
     END IF;
 
     IF NEW.status IS DISTINCT FROM OLD.status THEN
-        IF NEW.status IS NULL OR NEW.status NOT IN (
+        IF OLD.status IS DISTINCT FROM 'pending'::public.validation_status
+           OR NEW.status IS NULL
+           OR NEW.status NOT IN (
             'approved'::public.validation_status,
             'rejected'::public.validation_status
         ) OR (
@@ -93,7 +95,7 @@ BEGIN
         ) THEN
             RAISE EXCEPTION USING
                 ERRCODE = '42501',
-                MESSAGE = 'The current user is not authorized to change this request status.';
+                MESSAGE = 'Only pending requests can be approved or rejected by the authorized user.';
         END IF;
     END IF;
 

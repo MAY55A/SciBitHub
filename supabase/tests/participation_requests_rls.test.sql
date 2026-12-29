@@ -1,7 +1,7 @@
 BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(34);
+SELECT plan(38);
 
 -- Isolated application identities and project, rolled back at the end.
 INSERT INTO public.users (id, username, role) VALUES
@@ -141,6 +141,16 @@ SELECT is(
     'approved',
     'creator approval is persisted'
 );
+SELECT throws_ok(
+    $$UPDATE public.participation_requests
+         SET status = 'rejected'
+       WHERE project_id = '13200000-0000-0000-0000-000000000100'
+         AND user_id = '13200000-0000-0000-0000-000000000002'
+         AND type = 'application'$$,
+    '42501',
+    NULL,
+    'project creator cannot reverse an approved application'
+);
 SELECT lives_ok(
     $$UPDATE public.participation_requests
          SET status = 'rejected'
@@ -156,6 +166,16 @@ SELECT is(
         AND r.type = 'application'),
     'rejected',
     'creator rejection is persisted'
+);
+SELECT throws_ok(
+    $$UPDATE public.participation_requests
+         SET status = 'approved'
+       WHERE project_id = '13200000-0000-0000-0000-000000000100'
+         AND user_id = '13200000-0000-0000-0000-000000000003'
+         AND type = 'application'$$,
+    '42501',
+    NULL,
+    'project creator cannot reverse a rejected application'
 );
 SELECT lives_ok(
     $$INSERT INTO public.participation_requests (project_id, user_id, type)
@@ -229,6 +249,16 @@ SELECT is(
     'approved',
     'invitation acceptance is persisted'
 );
+SELECT throws_ok(
+    $$UPDATE public.participation_requests
+         SET status = 'rejected'
+       WHERE project_id = '13200000-0000-0000-0000-000000000100'
+         AND user_id = '13200000-0000-0000-0000-000000000004'
+         AND type = 'invitation'$$,
+    '42501',
+    NULL,
+    'invitation recipient cannot reverse an accepted invitation'
+);
 
 SELECT set_config('request.jwt.claim.sub', '13200000-0000-0000-0000-000000000005', true);
 SELECT lives_ok(
@@ -246,6 +276,16 @@ SELECT is(
         AND r.type = 'invitation'),
     'rejected',
     'invitation rejection is persisted'
+);
+SELECT throws_ok(
+    $$UPDATE public.participation_requests
+         SET status = 'approved'
+       WHERE project_id = '13200000-0000-0000-0000-000000000100'
+         AND user_id = '13200000-0000-0000-0000-000000000005'
+         AND type = 'invitation'$$,
+    '42501',
+    NULL,
+    'invitation recipient cannot reverse a rejected invitation'
 );
 
 SELECT set_config('request.jwt.claim.sub', '13200000-0000-0000-0000-000000000006', true);
