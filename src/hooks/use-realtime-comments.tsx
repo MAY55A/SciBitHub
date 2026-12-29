@@ -14,7 +14,7 @@ export const useRealtimeComments = (
         const filterValue = commentedOn[filterKey as keyof typeof commentedOn];
         let newComment: Comment;
         const channel = supabase
-            .channel("realtime:comments")
+            .channel(`realtime:comments:${filterKey}:${filterValue}`)
             .on(
                 "postgres_changes",
                 {
