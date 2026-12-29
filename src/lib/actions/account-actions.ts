@@ -183,10 +183,14 @@ export const removeProfilePicture = async (userId: string) => {
 
 // soft delete user account
 export const softDeleteAccount = async (userId: string, userName: string) => {
-    const supabase = createAdminClient();
-    if (userId !== (await supabase.auth.getUser()).data.user?.id) {
+    // the admin client has no session, so the signed-in user must come from the cookie-based client
+    const authClient = await createClient();
+    const { data: { user } } = await authClient.auth.getUser();
+    if (!user || user.id !== userId) {
         return { success: false, message: 'You are not authorized to delete this account.' };
     }
+
+    const supabase = createAdminClient();
     try {
         // update deleted_at in database
         const { error: dbError } = await supabase
@@ -224,6 +228,9 @@ export const softDeleteAccount = async (userId: string, userName: string) => {
         if (notifError) {
             console.error("Database error:", notifError.message);
         }
+
+        // clear the session cookies, otherwise the browser still looks signed in as the deleted user
+        await authClient.auth.signOut();
 
         return { success: true, message: 'Account deleted successfully!' };
     } catch (error) {
