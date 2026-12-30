@@ -1,6 +1,6 @@
 import { ModerationLevel, ValidationStatus } from "@/src/types/enums";
 import { Contribution } from "@/src/types/models";
-import { uploadFileToMinIO } from "@/src/utils/minio/client";
+import { deleteFromMinIO, uploadFileToMinIO } from "@/src/utils/minio/client";
 import { createClient } from "@/src/utils/supabase/client";
 
 export const createContribution = async (data: any, taskId: string, moderation: ModerationLevel) => {
@@ -17,12 +17,37 @@ export const createContribution = async (data: any, taskId: string, moderation: 
 
     const userId = user.data.user.id;
     const contributionDir = `contributions/task-${taskId}`;
+    const uploadedFilePaths: string[] = [];
+
+    const cleanupUploadedFiles = async () => {
+        const results = await Promise.allSettled(
+            uploadedFilePaths.map((filePath) => deleteFromMinIO(filePath, false, true))
+        );
+        const cleanupErrors = results.flatMap((result) =>
+            result.status === "rejected" ? [result.reason] : []
+        );
+
+        if (cleanupErrors.length > 0) {
+            console.error("Error cleaning up contribution uploads:", cleanupErrors);
+        }
+
+        return cleanupErrors;
+    };
+
+    const appendCleanupErrors = (message: string, cleanupErrors: unknown[]) => {
+        if (cleanupErrors.length === 0) return message;
+        const details = cleanupErrors.map((error) =>
+            error instanceof Error ? error.message : String(error)
+        ).join("; ");
+        return `${message}. Cleanup also failed: ${details}`;
+    };
 
     // Function to handle file uploads
     const uploadFile = async (file: File) => {
         const filePath = `${contributionDir}/${Date.now()}-${userId}`;
         try {
             await uploadFileToMinIO(file, filePath);
+            uploadedFilePaths.push(filePath);
             return filePath;
         } catch (error) {
             console.error("Error uploading file:", error);
@@ -35,7 +60,19 @@ export const createContribution = async (data: any, taskId: string, moderation: 
     for (const key in data) {
         if (data[key].files) {
             const fileArray = Array.from(data[key].files as FileList);
-            processedData[key].files = await Promise.all(fileArray.map(uploadFile));
+            const results = await Promise.allSettled(fileArray.map(uploadFile));
+            const failedUpload = results.find((result) => result.status === "rejected");
+            if (failedUpload?.status === "rejected") {
+                const originalError = failedUpload.reason;
+                const cleanupErrors = await cleanupUploadedFiles();
+                const originalMessage = originalError instanceof Error
+                    ? originalError.message
+                    : "Failed to upload contribution file";
+                throw new Error(appendCleanupErrors(originalMessage, cleanupErrors));
+            }
+            processedData[key].files = results.map((result) =>
+                result.status === "fulfilled" ? result.value : ""
+            );
         }
     }
 
@@ -48,10 +85,26 @@ export const createContribution = async (data: any, taskId: string, moderation: 
     };
 
     // Insert into Supabase
-    const { error, data: inserted } = await supabase.from("contributions").insert(contributionData).select("id, task:tasks(project:projects(creator))").single();
+    let insertResult;
+    try {
+        insertResult = await supabase.from("contributions").insert(contributionData).select("id, task:tasks(project:projects(creator))").single();
+    } catch (error) {
+        const cleanupErrors = await cleanupUploadedFiles();
+        const originalMessage = error instanceof Error ? error.message : "Failed to save contribution";
+        return {
+            success: false,
+            message: appendCleanupErrors(originalMessage, cleanupErrors),
+        };
+    }
+
+    const { error, data: inserted } = insertResult;
     if (error) {
         console.error("Database error:", error.message);
-        return { success: false, message: "Failed to save contribution" };
+        const cleanupErrors = await cleanupUploadedFiles();
+        return {
+            success: false,
+            message: appendCleanupErrors("Failed to save contribution", cleanupErrors),
+        };
     }
     const contribution = inserted as unknown as Contribution;
     if (contribution.task.project.creator){
