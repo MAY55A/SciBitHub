@@ -122,10 +122,10 @@ export const updateMetadata = async (metadata: any) => {
 export const updateProfilePicture = async (userId: string, file: File) => {
     const supabase = await createClient();
 
-    // Update the file in Supabase Storage
+    // Upload the file, replacing it when the user's avatar already exists.
     const { error } = await supabase.storage
         .from('avatars')
-        .update(userId, file);
+        .upload(userId, file, { upsert: true });
 
     if (error) {
         console.error('Error uploading profile picture:', error);
