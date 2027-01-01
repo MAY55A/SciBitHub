@@ -1,6 +1,6 @@
 'use client'
 
-import { createClient } from '@/src/utils/supabase/client';
+import useSupabaseClient from '@/src/utils/supabase/client';
 import { startTransition, useEffect, useMemo, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/src/components/ui/card';
 import { ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/src/components/ui/chart';
@@ -34,7 +34,7 @@ const chartConfig = {
 export default function UsersRolesPieChart() {
     const [outerData, setOuterData] = useState<{ role: string, type: string | null, count: number }[]>([]);
     const [innerData, setInnerData] = useState<{ role: string, count: number }[]>([]);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
     useEffect(() => {
         startTransition(async () => {
@@ -56,7 +56,7 @@ export default function UsersRolesPieChart() {
                 console.log(error);
             }
         });
-    }, []);
+    }, [supabase]);
     const totalUsers = useMemo(() => {
         return innerData.reduce((acc, curr) => acc + curr.count, 0);
     }, [innerData]);

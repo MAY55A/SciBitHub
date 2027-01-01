@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useState } from "react";
 import { ProjectInputData } from "../types/project-form-data";
 import { TaskFilesMap } from "./multistep-project-form-context";
 
@@ -30,14 +30,14 @@ export function ProjectEditProvider({
 
 
     // Update function
-    const updateData = (newData: Partial<ProjectInputData>) => {
+    const updateData = useCallback((newData: Partial<ProjectInputData>) => {
         setData((prev) => ({ ...prev, ...newData }));
-    };
+    }, []);
 
     // Reset to original data
-    const resetToOriginal = () => {
+    const resetToOriginal = useCallback(() => {
         setData(initialData);
-    };
+    }, [initialData]);
 
     return (
         <ProjectEditContext.Provider value={{ data, currentStep, setCurrentStep, updateData, resetToOriginal, files, setFiles }}>

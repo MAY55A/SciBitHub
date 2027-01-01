@@ -3,7 +3,7 @@
 import { projectInputDataSchema, ProjectInputData } from "@/src/types/project-form-data";
 import { ProjectStatus, ParticipationLevel, Scope, ProjectVisibility, ProjectVisibilityDescriptions, ParticipationLevelDescriptions, ModerationLevelDescriptions, ModerationLevel } from "@/src/types/enums";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, Form, FormDescription } from "../ui/form";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
@@ -25,6 +25,7 @@ export default function Step2({ data, onUpdate, onNext, onBack, onSaveStep, onSa
         resolver: zodResolver(projectInputDataSchema.pick({ visibility: true, participationLevel: true, moderationLevel: true, participants: true, scope: true, countries: true, deadline: true })),
         defaultValues: { ...data, countries: data.countries || undefined },
     });
+    const [isSaved, setIsSaved] = useState(false);
     const today = new Date();
 
     const saveData = (data: Partial<ProjectInputData>) => {
@@ -43,28 +44,30 @@ export default function Step2({ data, onUpdate, onNext, onBack, onSaveStep, onSa
             data.countries = undefined;
         }
         onUpdate({ ...data });
+        setIsSaved(true);
         onSaveStep();
     };
 
-    const watchedFields = useWatch({
-        control: form.control,
-        defaultValue: { ...data, countries: data.countries || undefined },
-    });
-    const regionValue = watchedFields?.scope;
-    const visibilityValue = watchedFields?.visibility;
+    const regionValue = form.watch("scope");
+    const visibilityValue = form.watch("visibility");
+    const watchedFields = form.watch();
+    const watchedFieldsKey = JSON.stringify(watchedFields);
 
     useEffect(() => {
-        if (visibilityValue && visibilityValue !== ProjectVisibility.PUBLIC) {
-            form.setValue("visibility", ProjectVisibility.PUBLIC);
+        if (visibilityValue === ProjectVisibility.RESTRICTED) {
+            form.setValue("participationLevel", ParticipationLevel.RESTRICTED);
         }
     }, [visibilityValue, form]);
 
-    const isSaved = watchedFields?.visibility === data.visibility &&
-        watchedFields?.participationLevel === data.participationLevel &&
-        watchedFields?.moderationLevel === data.moderationLevel &&
-        watchedFields?.scope === data.scope && watchedFields?.deadline?.toISOString() === data.deadline?.toISOString() &&
-        areEqualArrays(watchedFields?.countries, data.countries) &&
-        areEqualArrays(watchedFields?.participants?.map(p => p.username), data.participants?.map(p => p.username));
+    useEffect(() => {
+        const same = watchedFields.visibility === data.visibility &&
+            watchedFields.participationLevel === data.participationLevel &&
+            watchedFields.moderationLevel === data.moderationLevel &&
+            watchedFields.scope === data.scope && watchedFields.deadline?.toISOString() === data.deadline?.toISOString() &&
+            areEqualArrays(watchedFields.countries, data.countries) &&
+            areEqualArrays(watchedFields.participants?.map(p => p.username), data.participants?.map(p => p.username));
+        setIsSaved(same);
+    }, [watchedFieldsKey, watchedFields, data.visibility, data.participationLevel, data.moderationLevel, data.scope, data.deadline, data.countries, data.participants]);
 
     return (
         <Form {...form}>
@@ -82,32 +85,22 @@ export default function Step2({ data, onUpdate, onNext, onBack, onSaveStep, onSa
                                 <RadioGroup {...field}
                                     value={field.value}
                                     onValueChange={(value) => {
-                                        if (value === ProjectVisibility.PUBLIC) {
-                                            field.onChange(value);
+                                        field.onChange(value);
+                                        if (value === ProjectVisibility.RESTRICTED) {
+                                            form.setValue("participationLevel", ParticipationLevel.RESTRICTED);
                                         }
                                     }}
                                     className="w-full flex gap-8 px-6 pt-4">
-                                    {Object.values(ProjectVisibility).map(value => {
-                                        const isDisabled = value !== ProjectVisibility.PUBLIC;
-                                        return (
-                                            <div className="flex items-center space-x-2" key={value}>
-                                                <RadioGroupItem value={value} id={value} disabled={isDisabled} />
-                                                <Label
-                                                    htmlFor={value}
-                                                    className={cn(isDisabled && "text-muted-foreground opacity-50 cursor-not-allowed")}
-                                                >
-                                                    {value}
-                                                </Label>
-                                            </div>
-                                        );
-                                    })}
+                                    {Object.values(ProjectVisibility).map(value =>
+                                        <div className="flex items-center space-x-2" key={value}>
+                                            <RadioGroupItem value={value} id={value} />
+                                            <Label htmlFor={value}>{value}</Label>
+                                        </div>
+                                    )}
                                 </RadioGroup>
                             </FormControl>
                             <FormDescription>
                                 {ProjectVisibilityDescriptions[field.value as ProjectVisibility]}
-                            </FormDescription>
-                            <FormDescription className="text-xs italic">
-                                Private and restricted visibility options are planned for a future release.
                             </FormDescription>
                             <FormMessage></FormMessage>
                         </FormItem>

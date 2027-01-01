@@ -15,7 +15,7 @@ export default function Notifications() {
         if (inView && hasMore) {
             loadMore();
         }
-    }, [inView, hasMore]);
+    }, [inView, hasMore, loadMore]);
 
     if (notifications.length === 0) {
         if(isLoading) {

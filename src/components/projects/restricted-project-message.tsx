@@ -5,7 +5,7 @@ import { useToast } from "@/src/hooks/use-toast";
 import { useEffect, useState } from "react";
 import { createRequests } from "@/src/lib/actions/request-actions";
 import { RequestType } from "@/src/types/enums";
-import { createClient } from "@/src/utils/supabase/client";
+import useSupabaseClient from "@/src/utils/supabase/client";
 import { CustomAlertDialog } from "../custom/alert-dialog";
 import Link from "next/link";
 
@@ -15,7 +15,7 @@ export function RestrictedProjectMessage({ projectId, canSendRequest }: { projec
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [hasInvitation, setHasInvitation] = useState(false);
     const [hasRequested, setHasRequested] = useState(false);
-    const supabase = createClient();
+    const supabase = useSupabaseClient();
 
     useEffect(() => {
         if (!user || !canSendRequest) return;
@@ -51,7 +51,7 @@ export function RestrictedProjectMessage({ projectId, canSendRequest }: { projec
         }
 
         getExistingRequests();
-    }, [user, projectId, canSendRequest]);
+    }, [user, projectId, canSendRequest, supabase]);
 
     const sendRequest = async () => {
         setIsSubmitting(true);

@@ -4,7 +4,7 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { ProjectInputData, projectInputDataSchema } from "@/src/types/project-form-data";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import InputFile from "./input-file";
@@ -18,6 +18,7 @@ export default function Step4({ data, onUpdate, onNext, onBack, onSaveStep, onSa
         resolver: zodResolver(projectInputDataSchema.pick({ coverImage: true, links: true })),
         defaultValues: data,
     });
+    const [isSaved, setIsSaved] = useState(false);
     const [newLink, setNewLink] = useState("");
 
     const handleAddLink = () => {
@@ -37,13 +38,17 @@ export default function Step4({ data, onUpdate, onNext, onBack, onSaveStep, onSa
         form.setValue('links', links);
     }
 
-    const watchedFields = useWatch({ control: form.control, defaultValue: data });
-    const coverImageChanged = watchedFields?.coverImage !== data.coverImage;
-    const linksChanged = !areEqualArrays(watchedFields?.links, data.links);
-    const isSaved = !coverImageChanged && !linksChanged;
+    const watchedFields = form.watch();
+    useEffect(() => {
+        const coverImageChanged = watchedFields.coverImage !== data.coverImage;
+        const linksChanged = !areEqualArrays(watchedFields.links, data.links);
+        setIsSaved(!coverImageChanged && !linksChanged);
+    }, [watchedFields.coverImage, watchedFields.links, data.coverImage, data.links]);
+
 
     const saveData = (data: Partial<ProjectInputData>) => {
         onUpdate(data);
+        setIsSaved(true);
         onSaveStep();
     };
     const handleError = (errors: any) => {
