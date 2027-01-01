@@ -8,11 +8,11 @@ export const CreateProjectButton = async () => {
     const userRole = await getCurrentUserRole();
 
     return !userRole || userRole === UserRole.RESEARCHER ?
-        <Button className="max-w-44 flex gap-2 font-bold">
+        <Button asChild className="max-w-44 w-fit flex gap-2 font-bold">
             <Link href={'/projects/create'}>
                 Start a Project
+                <ChevronRight size={14} />
             </Link>
-            <ChevronRight size={14} />
         </Button>
         : null;
 }

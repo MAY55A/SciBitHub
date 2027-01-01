@@ -28,7 +28,7 @@ export default async function LatestDiscussions() {
                   </div>
                 </CardContent>
                 <CardFooter>
-                  <Button variant="default" size="sm" className="font-semibold"><Link href={`/discussions/${d.id}`}>Join Now</Link><ChevronRight size={14} /></Button>
+                  <Button asChild variant="default" size="sm" className="font-semibold"><Link href={`/discussions/${d.id}`}>Join Now<ChevronRight size={14} /></Link></Button>
                 </CardFooter>
               </Card>
             </CarouselItem>
