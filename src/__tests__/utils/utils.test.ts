@@ -28,6 +28,32 @@ describe("core utility helpers", () => {
       expect(fn).toHaveBeenCalledWith("second");
       vi.useRealTimers();
     });
+
+    it("does not invoke the pending call after cancel", () => {
+      vi.useFakeTimers();
+      const fn = vi.fn();
+      const debounced = debounce(fn, 200);
+
+      debounced("first");
+      debounced.cancel();
+      vi.advanceTimersByTime(200);
+      expect(fn).not.toHaveBeenCalled();
+      vi.useRealTimers();
+    });
+
+    it("schedules a new invocation when called again after cancel", () => {
+      vi.useFakeTimers();
+      const fn = vi.fn();
+      const debounced = debounce(fn, 200);
+
+      debounced("first");
+      debounced.cancel();
+      debounced("second");
+      vi.advanceTimersByTime(200);
+      expect(fn).toHaveBeenCalledTimes(1);
+      expect(fn).toHaveBeenCalledWith("second");
+      vi.useRealTimers();
+    });
   });
 
   describe("formatDate", () => {
