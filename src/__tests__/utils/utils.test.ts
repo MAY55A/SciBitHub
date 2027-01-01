@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { areEqualArrays, debounce, formatDate } from "@/src/utils/utils";
+import { areEqualArrays, base64ToFile, debounce, formatDate } from "@/src/utils/utils";
 
 describe("core utility helpers", () => {
   describe("areEqualArrays", () => {
@@ -27,6 +27,16 @@ describe("core utility helpers", () => {
       expect(fn).toHaveBeenCalledTimes(1);
       expect(fn).toHaveBeenCalledWith("second");
       vi.useRealTimers();
+    });
+  });
+
+  describe("base64ToFile", () => {
+    it("preserves the MIME type from the data URL", () => {
+      const pngBlob = base64ToFile(`data:image/png;base64,${btoa("png-data")}`);
+      const jpegBlob = base64ToFile(`data:image/jpeg;base64,${btoa("jpeg-data")}`);
+
+      expect(pngBlob.type).toBe("image/png");
+      expect(jpegBlob.type).toBe("image/jpeg");
     });
   });
 
