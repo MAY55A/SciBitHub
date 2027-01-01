@@ -15,11 +15,19 @@ export function TagsFilter({ for: filterType }: { for: 'discussions' | 'projects
     const { replace } = useRouter();
     const [, startTransition] = useTransition();
     const params = new URLSearchParams(searchParams);
-    const currentTags = params.get('tags')?.split(',') || [];
+    const tagsParam = params.get('tags');
+    const currentTags = tagsParam?.split(',') || [];
     const [allTags, setAllTags] = useState<string[]>([]);
     const [selectedTags, setSelectedTags] = useState<string[]>(currentTags);
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState("");
+    const [prevTagsParam, setPrevTagsParam] = useState(tagsParam);
+
+    // Reset the selected tags when the URL changes without reloading the page
+    if (tagsParam !== prevTagsParam) {
+        setPrevTagsParam(tagsParam);
+        setSelectedTags(currentTags);
+    }
 
     useEffect(() => {
         const fetchTags = async () => {
