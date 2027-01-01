@@ -329,7 +329,7 @@ const deleteTasks = async (supabase: SupabaseClient<any, "public", any>, tasks: 
     return { success: true, message: "Tasks deleted successfully!" };
 }
 
-const uploadCoverImage = async (supabase: SupabaseClient<any, "public", any>, coverImage: string, projectId: string) => {
+export const uploadCoverImage = async (supabase: SupabaseClient<any, "public", any>, coverImage: string, projectId: string) => {
     const imageBlob = base64ToFile(coverImage);
     if (!imageBlob) {
         console.error("Invalid cover image format.");
@@ -338,7 +338,7 @@ const uploadCoverImage = async (supabase: SupabaseClient<any, "public", any>, co
     const imagePath = `cover_images/${projectId}`;
     const { error: uploadError } = await supabase.storage
         .from("projects")
-        .update(imagePath, imageBlob);
+        .upload(imagePath, imageBlob, { upsert: true });
 
     if (uploadError) {
         console.error("Error uploading cover image:", uploadError);
