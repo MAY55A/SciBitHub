@@ -66,7 +66,7 @@ export default function Signup() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel htmlFor="email">Email</FormLabel>
+              <FormLabel>Email</FormLabel>
               <FormControl>
                 <Input placeholder="your email address" type="email" {...field} />
               </FormControl>
@@ -80,11 +80,9 @@ export default function Signup() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel htmlFor="password">Password</FormLabel>
+              <FormLabel>Password</FormLabel>
               <FormControl>
-                <div className="relative">
-                  <Input placeholder="your password" type="password" {...field} />
-                </div>
+                <Input placeholder="your password" type="password" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
