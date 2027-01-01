@@ -21,15 +21,28 @@ export default function DiscussionDetailsDialog({ discussion, onClose }: { discu
 
             const fetchFiles = async () => {
                 try {
-                    const url = `/api/get-files-with-metadata?${discussion.files!
-                        .map((p) => `paths=${encodeURIComponent(p)}`)
-                        .join("&")}`;
-                    const res = await fetch(url);
-                    if (!res.ok) {
-                        throw new Error("Failed to fetch files");
+                    const paths = discussion.files!;
+                    const batchSize = 50;
+                    const allFiles: any[] = [];
+
+                    for (let i = 0; i < paths.length; i += batchSize) {
+                        const params = new URLSearchParams();
+                        for (const path of paths.slice(i, i + batchSize)) {
+                            params.append("paths", path);
+                        }
+
+                        const res = await fetch(`/api/get-files-with-metadata?${params.toString()}`);
+                        if (!res.ok) {
+                            throw new Error("Failed to fetch files");
+                        }
+
+                        const data = await res.json();
+                        if (Array.isArray(data)) {
+                            allFiles.push(...data);
+                        }
                     }
-                    const data = await res.json();
-                    setFiles(data);
+
+                    setFiles(allFiles);
                 } catch (err) {
                     setFiles([]);
                 } finally {
