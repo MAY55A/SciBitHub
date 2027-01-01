@@ -33,9 +33,10 @@ export default function TaskFieldSetup({ className, icon: Icon, triggerText, tit
     }, [type]);
 
     const handleSubmit = (data: FieldInputData) => {
-        const params = fieldForm.getValues("params");
-        if (data.type === "select") {
-            if (!params?.options || params.options.length < 2) {
+        let params = fieldForm.getValues("params");
+        if (data.type === FieldType.SELECT) {
+            params = { ...params, options: (params?.options ?? []).filter(Boolean) }; // Ignore empty options
+            if (params.options.length < 2) {
                 fieldForm.setError("params.options", { type: "required", message: "Select field must have at least two options" });
                 return;
             }
