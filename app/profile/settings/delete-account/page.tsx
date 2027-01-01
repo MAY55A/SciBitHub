@@ -4,26 +4,37 @@ import { CustomAlertDialog } from "@/src/components/custom/alert-dialog";
 import { softDeleteAccount } from "@/src/lib/actions/account-actions";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useToast } from "@/src/hooks/use-toast";
 import { UserRole } from "@/src/types/enums";
+import useSupabaseClient from "@/src/utils/supabase/client";
 
 export default function DeleteAccount() {
     const { user } = useAuth();
     const [isDeleting, setIsDeleting] = useState(false);
     const { toast } = useToast();
-
+    const router = useRouter();
+    const supabase = useSupabaseClient();
 
     const deleteAccount = async () => {
         if (!user || isDeleting) return;
         setIsDeleting(true);
-        const res = await softDeleteAccount(user.id, user.username);
-        setIsDeleting(false);
-        toast({
-            description: res.message,
-            variant: res.success ? "default" : "destructive",
-        });
-        if (res.success) {
-            window.location.href = '/';
+        try {
+            const res = await softDeleteAccount(user.id, user.username);
+            toast({
+                description: res.message,
+                variant: res.success ? "default" : "destructive",
+            });
+            if (res.success) {
+                try {
+                    await supabase.auth.signOut();
+                } catch {
+                    // Ignore sign-out errors since the auth user has already been deleted
+                }
+                router.push('/');
+            }
+        } finally {
+            setIsDeleting(false);
         }
     }
 
