@@ -91,24 +91,22 @@ export const updateDiscussion = async (data: DiscussionInputData, newfiles: File
         return { success: false, message: "You are not authenticated." };
     }
 
-    const sessionUserId = user.data.user.id;
-    let creatorId = data.creator || "";
-    if (!creatorId && data.id) {
-        const { data: row } = await supabase
-            .from("discussions")
-            .select("creator")
-            .eq("id", data.id)
-            .single();
-        creatorId = row?.creator || "";
-    }
-    if (!creatorId || sessionUserId !== creatorId) {
-        return { success: false, message: "You are not authorized." };
-    }
-    data = { ...data, creator: creatorId };
-
-    if (!data) {
+    if (!data || !data.id) {
         return { success: false, message: "Discussion new data is required." };
     }
+
+    const sessionUserId = user.data.user.id;
+    const { data: row, error: fetchError } = await supabase
+        .from("discussions")
+        .select("creator")
+        .eq("id", data.id)
+        .single();
+
+    if (fetchError || !row?.creator || sessionUserId !== row.creator) {
+        return { success: false, message: "You are not authorized." };
+    }
+
+    data = { ...data, creator: row.creator };
 
     // Upload new files and store their paths
     const newFilesPaths: string[] = [];
