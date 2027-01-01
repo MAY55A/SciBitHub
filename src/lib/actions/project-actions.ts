@@ -69,7 +69,7 @@ export async function hardDeleteProject(projectId: string, client?: SupabaseClie
         }
 
         // Remove all associated task files from MinIO
-        await deleteFromMinIO(`/projects/${projectId}`, true);
+        await deleteFromMinIO(`projects/${projectId}`, true);
 
         // notify creator if an admin deleted the project and the creator of the project still exists
         if (client && !!project.creator) {
