@@ -55,7 +55,13 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-        const res = await fetch(targetUrl.toString(), { redirect: "error" });
+        const forwardHeaders: HeadersInit = {};
+        const range = request.headers.get("range");
+        if (range) {
+            forwardHeaders.Range = range;
+        }
+
+        const res = await fetch(targetUrl.toString(), { redirect: "error", headers: forwardHeaders });
 
         if (!res.ok) {
             return NextResponse.json({ error: "Failed to fetch audio" }, { status: res.status });
