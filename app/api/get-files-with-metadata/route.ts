@@ -1,4 +1,5 @@
 import { getFileWithMetadata } from "@/src/utils/minio/client";
+import { createClient } from "@/src/utils/supabase/server";
 import { NextResponse } from "next/server";
 
 const MAX_PATHS_PER_REQUEST = 50;
@@ -15,6 +16,13 @@ function isValidObjectKey(key: string): boolean {
 }
 
 export async function GET(req: Request) {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { searchParams } = new URL(req.url);
     const paths = searchParams.getAll("paths");
 
