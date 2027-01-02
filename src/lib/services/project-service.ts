@@ -404,7 +404,7 @@ const updateParticipants = async (supabase: SupabaseClient<any, "public", any>, 
         const invitationsToDelete = Array.from(existingInvitationsIds.difference(invitationsToKeep));
 
         if (invitationsToDelete.length > 0) {
-            const { error: deleteError } = await supabase.from("participation_requests").delete().in("user_id", invitationsToDelete);
+            const { error: deleteError } = await supabase.from("participation_requests").delete().eq("project_id", projectId).in("user_id", invitationsToDelete);
             if (deleteError) {
                 console.log("Database error:", deleteError.message);
                 return { success: false, message: "Failed to remove old invitations" };
