@@ -47,7 +47,7 @@ export function Actions({ status, requests, user, onUpdate, onDelete, canAcceptO
 
     return (
         <div className="flex gap-4 font-semibold">
-            {canAcceptOrReject && status !== ValidationStatus.APPROVED &&
+            {canAcceptOrReject && status === ValidationStatus.PENDING &&
                 <Button
                     disabled={pending}
                     variant="outline"
@@ -60,7 +60,7 @@ export function Actions({ status, requests, user, onUpdate, onDelete, canAcceptO
                         Accept
                     </span>
                 </Button>}
-            {canAcceptOrReject && status !== ValidationStatus.REJECTED &&
+            {canAcceptOrReject && status === ValidationStatus.PENDING &&
                 <Button
                     disabled={pending}
                     variant="outline"
