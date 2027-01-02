@@ -149,14 +149,16 @@ export const insertTasks = async (
         })
     )).filter(task => task !== null);
 
-    const { error: updateError } = await supabase
-        .from("tasks")
-        .update(tasksWithFiles)
-        .match({ id: tasksWithFiles.map(task => task.id) });
+    for (const task of tasksWithFiles) {
+        const { error: updateError } = await supabase
+            .from("tasks")
+            .update({ data_source: task.data_source })
+            .in("id", [task.id]);
 
-    if (updateError) {
-        console.error("Error updating tasks with file paths:", updateError.message);
-        return { success: false, message: "Failed to update tasks with file paths" };
+        if (updateError) {
+            console.error("Error updating tasks with file paths:", updateError.message);
+            return { success: false, message: "Failed to update tasks with file paths" };
+        }
     }
 
     return { success: true, message: "Tasks created successfully!" };
