@@ -4,6 +4,7 @@ import { createClient } from "@/src/utils/supabase/server";
 import { UserInputData } from "@/src/types/user-form-data";
 import { NotificationTarget } from "@/src/types/enums";
 import { createAdminClient } from "@/src/utils/supabase/admin";
+import { headers } from "next/headers";
 
 export const updateEmail = async (newEmail: string) => {
     const supabase = await createClient();
@@ -24,10 +25,11 @@ export const updateEmail = async (newEmail: string) => {
         }
         */
         // Else update the email
+        const origin = (await headers()).get("origin");
         const { error } = await supabase.auth.updateUser({
             email: newEmail
         }, {
-            emailRedirectTo: "http://localhost:3000/auth/callback"
+            emailRedirectTo: `${origin}/auth/callback`
         });
 
         if (error) {
