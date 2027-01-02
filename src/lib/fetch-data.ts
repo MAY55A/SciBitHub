@@ -135,7 +135,7 @@ export const fetchTask = async (
         return null;
     }
     if (!data) return null;
-    data.contributions = data.contributions[0].count;
+    data.contributions = data.contributions?.[0]?.count ?? 0;
     return data;
 }
 
