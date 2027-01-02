@@ -254,7 +254,8 @@ export const updateTasks = async (supabase: SupabaseClient<any, "public", any>, 
             }
         });
 
-        updatedTasks.forEach(async (task, taskIndex) => {
+        for (let taskIndex = 0; taskIndex < updatedTasks.length; taskIndex++) {
+            const task = updatedTasks[taskIndex];
             const initialTask = initialData.tasks.find((t: TaskInputData) => t.id === task.id);
             const hasFiles = updatedTasksFiles[taskIndex] && updatedTasksFiles[taskIndex].length > 0;
 
@@ -290,7 +291,7 @@ export const updateTasks = async (supabase: SupabaseClient<any, "public", any>, 
                     return { success: false, message: "Failed to update tasks" };
                 }
             }
-        });
+        }
 
         if (newTasks.length > 0) {
             const res = await insertTasks(supabase, newTasks, initialData.id, newTasksFiles);
