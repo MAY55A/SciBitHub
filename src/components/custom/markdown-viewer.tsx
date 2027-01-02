@@ -1,14 +1,13 @@
 "use client";
 
 import MDEditor from "@uiw/react-md-editor";
-import { useTheme } from "next-themes";
+import { useMarkdownColorMode } from "@/src/hooks/use-markdown-color-mode";
 
 export const MarkdownViewer = ({ source, className, style }: { source: string, className?: string, style?: React.CSSProperties }) => {
-    const { resolvedTheme } = useTheme();
-    const currentTheme = resolvedTheme === 'dark' ? 'dark' : 'light';
+    const colorMode = useMarkdownColorMode();
 
     return (
-        <div data-color-mode={currentTheme}>
+        <div data-color-mode={colorMode}>
             <MDEditor.Markdown
                 source={source}
                 className={className}
