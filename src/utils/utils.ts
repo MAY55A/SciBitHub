@@ -109,3 +109,22 @@ export async function checkEmailExists(supabase: SupabaseClient, email: string) 
 
   return { exists: !!data, message: data ? "Email is already registered." : "Email is available." };
 }
+
+/**
+ * Checks whether a user has completed sign-up, i.e. has a row in public.users.
+ * @param userId - The auth user's id.
+ * @returns {Promise<{ exists: boolean; error: string | null }>}
+ */
+export async function checkUserProfileExists(supabase: SupabaseClient, userId: string) {
+  const { data, error } = await supabase
+    .from("users")
+    .select("id")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) {
+    return { exists: false, error: error.message };
+  }
+
+  return { exists: !!data, error: null };
+}
