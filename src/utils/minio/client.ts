@@ -28,7 +28,7 @@ export const uploadFileToMinIO = async (file: File, filePath: string) => {
     //return `http://localhost:9000/sci-bit-hub/${filePath}`; // Public URL
 };
 
-export const deleteFromMinIO = async (filePath: string, isFolder: boolean = false) => {
+export const deleteFromMinIO = async (filePath: string, isFolder: boolean = false, throwOnError: boolean = false) => {
     try {
         if (isFolder) {
             const prefix = filePath.endsWith("/") ? filePath : `${filePath}/`;
@@ -83,6 +83,9 @@ export const deleteFromMinIO = async (filePath: string, isFolder: boolean = fals
         }
     } catch (error) {
         console.log("Error deleting from MinIO:", error);
+        if (throwOnError) {
+            throw error;
+        }
     }
 };
 

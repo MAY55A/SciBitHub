@@ -36,14 +36,22 @@ export function TaskFields({ task }: { task: Task }) {
         e.preventDefault();
         const payload = file ? { ...formData, data_file: file.filePath } : { ...formData };
         setLoading(true);
-        const res = await createContribution(payload, task.id!, task.project.moderation_level);
-        setLoading(false);
-        toast({
-            description: res.message,
-            variant: res.success ? "default" : "destructive"
-        });
-        if (res.success) {
-            setTimeout(() => reset(), 3000);
+        try {
+            const res = await createContribution(payload, task.id!, task.project.moderation_level);
+            toast({
+                description: res.message,
+                variant: res.success ? "default" : "destructive"
+            });
+            if (res.success) {
+                setTimeout(() => reset(), 3000);
+            }
+        } catch (error) {
+            toast({
+                description: error instanceof Error ? error.message : "Failed to submit contribution",
+                variant: "destructive"
+            });
+        } finally {
+            setLoading(false);
         }
     };
 
